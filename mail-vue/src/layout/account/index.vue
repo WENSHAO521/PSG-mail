@@ -699,7 +699,7 @@ path[fill="#ffdda1"] {
       height: 32px;
       padding: 0 14px;
       border: 0;
-      border-radius: var(--psg-radius-sm);
+      border-radius: var(--psg-radius-full);
       background: var(--psg-primary);
       color: var(--psg-on-primary);
       font: inherit;
@@ -879,56 +879,8 @@ path[fill="#ffdda1"] {
   cursor: pointer;
 }
 
-/* ── Unified email + domain input in dialogs ── */
-:deep(.el-input.el-input-group) {
-
-  /* Input wrapper: only left/top/bottom border, no right */
-  .el-input__wrapper {
-    border-top:    1px solid var(--psg-border) !important;
-    border-bottom: 1px solid var(--psg-border) !important;
-    border-left:   1px solid var(--psg-border) !important;
-    border-right:  none !important;
-    border-radius: var(--psg-radius-sm) !important;
-    box-shadow: none !important;
-    background: var(--psg-surface) !important;
-    transition: border-color 0.15s !important;
-  }
-
-  /* Focus: ink border ring */
-  .el-input__wrapper.is-focus {
-    border-color: var(--psg-focus) !important;
-    box-shadow: none !important;
-  }
-
-  /* Append: top/right/bottom border, left is the divider */
-  .el-input-group__append {
-    border-top:    1px solid var(--psg-border) !important;
-    border-right:  1px solid var(--psg-border) !important;
-    border-bottom: 1px solid var(--psg-border) !important;
-    border-left:   1px solid var(--psg-border) !important;
-    border-radius: var(--psg-radius-sm) !important;
-    box-shadow: none !important;
-    background: var(--psg-canvas) !important;
-    padding: 0 12px !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    color: var(--psg-text-secondary) !important;
-    white-space: nowrap;
-  }
-}
-
-/* Focus-within: ink border on append too */
-:deep(.el-input.el-input-group:focus-within) {
-  .el-input-group__append {
-    border-top-color:    var(--psg-focus) !important;
-    border-right-color:  var(--psg-focus) !important;
-    border-bottom-color: var(--psg-focus) !important;
-  }
-}
-
 :deep(.el-dialog) {
   width: 400px !important;
-  border-radius: var(--psg-radius-sm) !important;
 
   @media (max-width: 440px) {
     width: calc(100% - 40px) !important;
@@ -947,21 +899,6 @@ path[fill="#ffdda1"] {
   .btn {
     width: 100%;
     margin-top: 4px;
-  }
-
-  /* Standalone el-input (no append group) — match grouped input style */
-  :deep(.el-input:not(.el-input-group)) {
-    .el-input__wrapper {
-      border: 1px solid var(--psg-border) !important;
-      border-radius: var(--psg-radius-sm) !important;
-      box-shadow: none !important;
-      background: var(--psg-surface) !important;
-      transition: border-color 0.15s !important;
-    }
-    .el-input__wrapper.is-focus {
-      border-color: var(--psg-focus) !important;
-      box-shadow: none !important;
-    }
   }
 }
 

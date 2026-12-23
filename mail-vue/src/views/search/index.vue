@@ -34,7 +34,7 @@
     <div v-if="!searched && searchStore.recent.length" class="recent-block">
       <div class="recent-head">
         <span>{{ $t('recentSearches') }}</span>
-        <button class="link-btn dim" @click="searchStore.clear()">{{ $t('clear') }}</button>
+        <button class="psg-link dim" @click="searchStore.clear()">{{ $t('clear') }}</button>
       </div>
       <div class="recent-chips">
         <button v-for="q in searchStore.recent" :key="q" class="recent-chip" @click="queryText = q; runSearch()">
@@ -234,12 +234,12 @@ function openResult(item) {
 }
 
 /* Same header rhythm as the other mail lists (email-scroll's explorer
-   head): serif title, then a 36px hairline search field. */
+   head): title, then the filled search pill. */
 .search-title {
   margin: 0 0 -2px;
   font-family: var(--psg-font-display);
   font-stretch: var(--psg-title-stretch);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: var(--psg-title-weight);
   line-height: 32px;
   color: var(--psg-text);
@@ -257,11 +257,10 @@ function openResult(item) {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 10px;
-  background: var(--psg-surface);
+  padding: 0 14px;
+  background: var(--psg-field);
   border: 0;
-  border-radius: var(--psg-radius-sm);
-  box-shadow: inset 0 0 0 1px var(--psg-border);
+  border-radius: var(--psg-radius-full);
   &:focus-within { box-shadow: inset 0 0 0 1px var(--psg-primary), 0 0 0 3px var(--psg-primary-muted); }
 }
 
@@ -296,33 +295,33 @@ function openResult(item) {
 .op-chip {
   height: 28px;
   padding: 0 11px;
-  border: 1px solid var(--psg-border);
-  border-radius: 999px;
-  background: var(--psg-surface);
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: var(--psg-button);
   color: var(--psg-text-secondary);
   font-size: 12.5px;
   font-family: inherit;
   cursor: pointer;
-  &:hover { color: var(--psg-text); border-color: var(--psg-border-strong, var(--psg-text-muted)); }
+  &:hover { color: var(--psg-text); background: var(--psg-button-hover); }
   &:focus-visible { outline: 2px solid var(--psg-primary); outline-offset: 1px; }
 }
 
 .recent-block { display: flex; flex-direction: column; gap: 8px; }
 .recent-head {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 11px; font-weight: 500;
+  font-size: 13px; font-weight: 500;
   color: var(--psg-text-muted);
 }
 .recent-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .recent-chip {
   font-size: 12.5px;
   padding: 5px 12px;
-  border-radius: var(--psg-radius-xs);
-  border: 1px solid var(--psg-border);
-  background: var(--psg-surface);
+  border-radius: var(--psg-radius-full);
+  border: 0;
+  background: var(--psg-button);
   cursor: pointer;
   color: var(--psg-text-secondary);
-  &:hover { background: var(--psg-surface-muted); }
+  &:hover { background: var(--psg-button-hover); color: var(--psg-text); }
 }
 
 .results-block { display: flex; flex-direction: column; gap: 10px; }
@@ -334,20 +333,15 @@ function openResult(item) {
 .result-list:empty { display: none; }
 
 .result-list {
-  background: var(--psg-surface);
-  border-radius: var(--psg-radius-md);
-  border: 1px solid var(--psg-border);
-  overflow: hidden;
 }
 
 .result-row {
+  border-radius: var(--psg-radius-md);
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--psg-border);
   cursor: pointer;
-  &:last-child { border-bottom: none; }
   &:hover { background: var(--psg-surface-muted); }
 }
 
@@ -382,10 +376,10 @@ function openResult(item) {
 .scope-chip {
   height: 28px;
   padding: 0 12px;
-  border: 1px solid var(--psg-border);
-  border-radius: 14px;
-  background: var(--psg-surface);
-  color: var(--psg-text);
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: transparent;
+  color: var(--psg-text-muted);
   font-size: 13px;
   font-weight: 500;
   font-family: var(--psg-font-sans);
@@ -393,9 +387,9 @@ function openResult(item) {
   white-space: nowrap;
 
   &.active {
-    background: var(--psg-text);
-    border-color: var(--psg-text);
-    color: var(--psg-surface);
+    background: var(--psg-surface-active);
+    color: var(--psg-text);
+    font-weight: 600;
   }
 }
 

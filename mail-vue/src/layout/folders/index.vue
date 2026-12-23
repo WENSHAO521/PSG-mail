@@ -377,7 +377,7 @@ function onLabelDeleted(label) {
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-muted);
   display: grid;

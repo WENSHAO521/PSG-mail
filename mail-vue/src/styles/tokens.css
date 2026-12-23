@@ -23,6 +23,14 @@
   --psg-menu-active-bg: var(--psg-surface);
   --psg-menu-active-text: var(--psg-text);
 
+  /* One card, one field, one secondary button, everywhere. A card is a tint
+     on the paper, never an outline; what sits on it turns to paper white
+     (cards re-point --psg-field for the inputs inside them). */
+  --psg-card: var(--psg-surface-muted);
+  --psg-field: var(--psg-surface-muted);
+  --psg-button: var(--psg-surface-active);
+  --psg-button-hover: #D3DFEF;
+
   --psg-border: #DDE5F0;          /* hairline, ~8% ink on white */
   --psg-border-strong: #B7C4DA;
 
@@ -90,7 +98,8 @@
      against a dark surface — no-op in light, inverted in dark. */
   --psg-logo-invert: none;
 
-  /* Corners: tags 6, controls and rows 10, cards 16, sheets 20. */
+  /* Corners: tags 6, fields and rows 10, cards 16, sheets 20; buttons,
+     chips and search boxes are pills. */
   --psg-radius-xs: 6px;
   --psg-radius-sm: 10px;
   --psg-radius-md: 12px;
@@ -209,6 +218,8 @@ html.dark {
   --psg-surface: #182140;
   --psg-surface-muted: #202A4C;
   --psg-surface-active: #2B375E;
+
+  --psg-button-hover: #36446F;
 
   --psg-border: #29345A;
   --psg-border-strong: #435080;

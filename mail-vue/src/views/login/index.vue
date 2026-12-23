@@ -244,7 +244,7 @@
         </div>
 
         <div class="password-security-note">
-          <Icon icon="solar:info-circle-bold-duotone" width="17" height="17" aria-hidden="true" />
+          <Icon icon="psg:info-circle" width="17" height="17" aria-hidden="true" />
           <span>{{ $t('forgotPasswordMsg') }}</span>
         </div>
 
@@ -1163,7 +1163,7 @@ function submitRegister() {
 .btn {
   height: 42px;
   width: 100%;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   font-weight: 500;
   font-size: 14px;
 }
@@ -1211,7 +1211,6 @@ function submitRegister() {
 #login-box.has-bg .container {
   max-width: 420px;
   padding: 40px 36px 28px;
-  border: 1px solid var(--psg-border);
   border-radius: var(--psg-radius-xl);
   box-shadow: var(--psg-shadow-md);
 
@@ -1302,22 +1301,6 @@ function submitRegister() {
     height: 46px;
     min-height: 46px;
     padding: 0 12px;
-    border: 1px solid var(--psg-border) !important;
-    border-radius: var(--psg-radius-xs) !important;
-    background: var(--psg-surface-muted) !important;
-    box-shadow: none !important;
-    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
-
-    &:hover {
-      border-color: var(--psg-text-secondary) !important;
-      background: var(--psg-surface) !important;
-    }
-
-    &.is-focus {
-      border-color: var(--psg-focus) !important;
-      background: var(--psg-surface) !important;
-      box-shadow: 0 0 0 2px var(--psg-primary-muted) !important;
-    }
   }
 
   :deep(.el-input__inner) {
@@ -1420,8 +1403,8 @@ function submitRegister() {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--psg-radius-xs);
-  border: 1px solid var(--psg-border);
+  border-radius: var(--psg-radius-full);
+  border: 0;
   background: var(--psg-surface);
   box-shadow: var(--psg-shadow-sm);
   cursor: pointer;
@@ -1446,12 +1429,13 @@ function submitRegister() {
 }
 
 .lang-mark {
+  border-radius: var(--psg-radius-xs);
+  background: var(--psg-surface-muted);
   font-family: var(--psg-font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 9px;
   font-weight: 500;
   padding: 1px 4px;
-  border: 1px solid var(--psg-border);
   color: var(--psg-text-muted);
 
   &.active {

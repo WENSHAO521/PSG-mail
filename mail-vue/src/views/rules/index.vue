@@ -2,10 +2,6 @@
   <div class="rules-page" :class="{ 'editor-open': editorOpen }">
     <section class="rules-hero" aria-labelledby="rules-title">
       <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          {{ $t('subjectKeywords') }}
-        </div>
         <h1 id="rules-title">{{ $t('emailRules') }}</h1>
         <p>{{ $t('subjectKeywordsDesc') }}</p>
       </div>
@@ -126,7 +122,6 @@
     >
       <header class="editor-header">
         <div>
-          <div class="eyebrow">{{ $t('subjectKeywords') }}</div>
           <h2 id="rule-editor-title">{{ isEditing ? $t('editRule') : $t('addRule') }}</h2>
         </div>
         <button type="button" class="close-editor" :aria-label="$t('cancel')" @click="cancelEdit">
@@ -399,18 +394,6 @@ function actionLabel(action, actionValue) {
   min-width: 0;
 }
 
-.eyebrow {
-  display: none;
-}
-
-.eyebrow-mark {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  background: var(--psg-primary);
-  border-radius: var(--psg-radius-full);
-}
-
 .rules-hero h1 {
   margin: 0 0 4px;
   color: var(--psg-text);
@@ -438,7 +421,6 @@ function actionLabel(action, actionValue) {
   gap: 7px;
   min-height: 36px;
   padding-inline: 16px;
-  border-radius: var(--psg-radius-sm) !important;
   font-weight: 500;
 
   @media (max-width: 1024px) {
@@ -472,11 +454,11 @@ function actionLabel(action, actionValue) {
 }
 
 .stats-grid {
+  background: var(--psg-card);
   display: grid;
   grid-template-columns: minmax(130px, .65fr) minmax(130px, .65fr) minmax(220px, 1.7fr);
   gap: 0;
   margin-bottom: 24px;
-  border: 1px solid var(--psg-border);
   border-radius: var(--psg-radius-lg);
   overflow: hidden;
 
@@ -492,14 +474,12 @@ function actionLabel(action, actionValue) {
   }
 }
 
-/* Figures share one ruled band; cells split by hairlines. The cells are
-   square: .surface-card's radius made each one a separate rounded box. */
+/* Figures sit side by side on one card; space parts them, not rules. */
 .stat-card {
   min-height: 88px;
   padding: 16px 20px;
-  background: var(--psg-surface);
+  background: transparent;
   border-radius: 0;
-  box-shadow: -1px 0 0 var(--psg-border), 0 -1px 0 var(--psg-border);
 }
 
 .stat-label {
@@ -569,8 +549,7 @@ function actionLabel(action, actionValue) {
   padding: 0 8px;
   color: var(--psg-text-muted);
   background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-xs);
-  font-family: var(--psg-font-mono);
+  border-radius: var(--psg-radius-full);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 400;
@@ -582,7 +561,7 @@ function actionLabel(action, actionValue) {
   flex-direction: column;
   padding: 56px 24px 60px;
   text-align: center;
-  background: var(--psg-surface);
+  background: transparent;
   border-radius: var(--psg-radius-lg);
 }
 
@@ -610,19 +589,15 @@ function actionLabel(action, actionValue) {
 }
 
 .rule-row {
+  --psg-field: var(--psg-surface);
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
   padding: 16px 20px;
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
-  transition: border-color var(--psg-dur-fast) var(--psg-ease), opacity var(--psg-dur-fast) var(--psg-ease);
-
-  &:hover {
-    border-color: var(--psg-border-strong);
-  }
+  transition: opacity var(--psg-dur-fast) var(--psg-ease);
 
   &--disabled {
     opacity: .62;
@@ -642,7 +617,7 @@ function actionLabel(action, actionValue) {
   flex: 0 0 auto;
   place-items: center;
   color: var(--psg-text-muted);
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface);
   border-radius: var(--psg-radius-sm);
 
   /* Phone: the tile wrapped onto a line of its own above the title. */
@@ -675,10 +650,10 @@ function actionLabel(action, actionValue) {
 
 .rule-status {
   flex: 0 0 auto;
-  padding: 2px 6px;
-  color: var(--psg-success-dark-2);
-  background: var(--psg-success-light-9);
-  border-radius: var(--psg-radius-xs);
+  padding: 2px 8px;
+  color: var(--psg-primary-hover);
+  background: var(--psg-primary-muted);
+  border-radius: var(--psg-radius-full);
   font-family: var(--psg-font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -688,7 +663,7 @@ function actionLabel(action, actionValue) {
 
 .rule-status--muted {
   color: var(--psg-text-muted);
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface-active);
 }
 
 .rule-detail-line {
@@ -721,7 +696,7 @@ function actionLabel(action, actionValue) {
   max-width: min(360px, 42vw);
   overflow: hidden;
   padding: 2px 6px;
-  color: var(--psg-primary);
+  color: var(--psg-primary-hover);
   background: var(--psg-primary-muted);
   border-radius: var(--psg-radius-xs);
   font-family: var(--psg-font-sans);
@@ -760,7 +735,7 @@ function actionLabel(action, actionValue) {
   color: var(--psg-text-secondary);
   background: transparent;
   border: 0;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 
@@ -788,21 +763,17 @@ function actionLabel(action, actionValue) {
   align-items: center;
 }
 
-.editor-header .eyebrow {
-  margin-bottom: 7px;
-}
-
 .close-editor {
   flex: 0 0 auto;
 }
 
 .editor-form {
-  border: 1px solid var(--psg-border);
+  --psg-field: var(--psg-surface);
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 22px;
-  background: var(--psg-surface);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
 }
 
@@ -873,15 +844,14 @@ function actionLabel(action, actionValue) {
   justify-content: flex-end;
   gap: 12px;
   padding-top: 4px;
-  border-top: 1px solid var(--psg-border);
 }
 
 .text-action {
-  padding: 7px 8px;
+  padding: 7px 14px;
   color: var(--psg-text-secondary);
   background: transparent;
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;

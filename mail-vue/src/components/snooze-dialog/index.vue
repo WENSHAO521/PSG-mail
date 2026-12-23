@@ -70,9 +70,9 @@ function pick(time) {
 .snooze-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .snooze-preset {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-  padding: 10px 12px; border: 1px solid var(--psg-border); border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface); color: var(--psg-text); cursor: pointer; font: inherit; text-align: left;
-  &:hover, &:focus-visible { border-color: var(--el-color-primary); }
+  padding: 10px 12px; border: 0; border-radius: var(--psg-radius-md);
+  background: var(--psg-card); color: var(--psg-text); cursor: pointer; font: inherit; text-align: left;
+  &:hover { background: var(--psg-surface-active); }
   small { font-size: 12px; color: var(--psg-text-muted); font-variant-numeric: tabular-nums; }
 }
 .snooze-custom { display: flex; gap: 8px; }

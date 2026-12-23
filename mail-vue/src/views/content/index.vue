@@ -1030,7 +1030,7 @@ function handleDelete() {
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   cursor: pointer;
   color: var(--psg-text-muted);
@@ -1050,7 +1050,7 @@ function handleDelete() {
   width: 30px;
   height: 30px;
   border: none;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   cursor: pointer;
   color: var(--psg-text-secondary);
@@ -1124,7 +1124,7 @@ function handleDelete() {
   font-weight: 400;
   line-height: 20px;
   padding: 0 8px;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   color: var(--psg-text-secondary);
   background: var(--psg-surface-muted);
 
@@ -1376,9 +1376,8 @@ function handleDelete() {
 
 .att-item {
   display: flex; align-items: center; gap: 10px;
-  border: 1px solid var(--psg-border);
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface);
+  border-radius: var(--psg-radius-md);
+  background: var(--psg-card);
   padding: 8px 8px 8px 12px; cursor: pointer; transition: background-color var(--psg-dur-fast) var(--psg-ease);
 
   @media (hover: hover) {
@@ -1476,9 +1475,8 @@ function handleDelete() {
   gap: 8px 10px;
   margin: 0 0 16px;
   padding: 8px 10px 8px 12px;
-  border: 1px solid var(--psg-border);
   border-radius: var(--psg-radius-md);
-  background: var(--psg-surface-muted);
+  background: var(--psg-card);
   font-size: 13px;
   color: var(--psg-text-secondary);
 }
@@ -1487,7 +1485,7 @@ function handleDelete() {
 .translate-bar-actions { display: flex; align-items: center; gap: 4px; }
 .translate-bar-btn {
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   padding: 4px 10px;
   font-size: 13px;
@@ -1501,7 +1499,7 @@ function handleDelete() {
 
 .email-body.is-translating { opacity: .55; transition: opacity .2s; }
 
-.ai-mail-panel { margin: 16px 0 8px; border: 1px solid var(--psg-border); border-radius: var(--psg-radius-md); overflow: hidden; background: var(--psg-surface-muted); }
+.ai-mail-panel { margin: 16px 0 8px; border-radius: var(--psg-radius-lg); overflow: hidden; background: var(--psg-card); }
 .reader-ai-actions { display: flex; flex-direction: column; gap: 3px; }
 .reader-ai-actions button { display: flex; align-items: center; gap: 8px; border: 0; border-radius: var(--psg-radius-xs); padding: 8px 9px; background: transparent; color: var(--psg-text); font-size: 12.5px; text-align: left; cursor: pointer; }
 .reader-ai-actions button:hover { background: var(--psg-menu-active-bg); color: var(--psg-menu-active-text); }
@@ -1510,8 +1508,7 @@ function handleDelete() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--psg-border);
+  padding: 12px 12px 0 16px;
 }
 
 .translate-panel-title {
@@ -1577,7 +1574,7 @@ function handleDelete() {
   .icon-btn {
     width: 42px;
     height: 42px;
-    border-radius: var(--psg-radius-sm);
+    border-radius: var(--psg-radius-full);
     color: var(--psg-text-secondary);
 
     &:active {

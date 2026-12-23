@@ -1184,7 +1184,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-muted);
   cursor: pointer;
@@ -1327,8 +1327,8 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   gap: 3px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--psg-radius-sm);
+  border: 0;
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-secondary);
   cursor: pointer;
@@ -1355,9 +1355,9 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   /* min 32px for touch targets */
   width: 32px;
   height: 32px;
-  border: 1px solid transparent;
+  border: 0;
   background: transparent;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   cursor: pointer;
   color: var(--psg-text-muted);
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);

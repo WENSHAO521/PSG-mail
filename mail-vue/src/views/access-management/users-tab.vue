@@ -375,7 +375,7 @@
           </el-dropdown-item>
           <el-dropdown-item @click="openSetPwd(rightClickUser)">
             <div class="right-dropdown-item">
-              <icon icon="solar:key-minimalistic-bold-duotone" width="22" height="22" />
+              <icon icon="psg:key" width="22" height="22" />
               <span>{{t('changePassword')}}</span>
             </div>
           </el-dropdown-item>
@@ -1083,12 +1083,8 @@ defineExpose({ openCreate: openAdd })
   :deep(.el-input__wrapper) {
     height: 30px;
     min-height: 32px;
-    border-radius: var(--psg-radius-sm);
-    transition: border-color 0.12s;
-    &:hover { border-color: var(--psg-border-strong); }
-  }
-  :deep(.el-input__wrapper.is-focus) {
-    border-color: var(--psg-primary) !important;
+    padding-inline: 14px;
+    border-radius: var(--psg-radius-full) !important;
   }
 
   .search-input {
@@ -1210,9 +1206,9 @@ defineExpose({ openCreate: openAdd })
 }
 
 .user-card {
-  background: var(--psg-surface-muted);
+  background: var(--psg-card);
   border: 0;
-  border-radius: var(--psg-radius-md);
+  border-radius: var(--psg-radius-lg);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -1289,13 +1285,6 @@ defineExpose({ openCreate: openAdd })
 .status-select :deep(.el-select__wrapper) {
   height: 30px;
   min-height: 30px;
-  box-shadow: none !important;
-  border: 0;
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-sm);
-  transition: border-color 0.12s;
-  &:hover { border-color: var(--psg-border-strong); }
-  &.is-focused { border-color: var(--psg-primary); }
 }
 
 .dialog {
