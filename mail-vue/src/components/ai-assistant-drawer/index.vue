@@ -10,7 +10,7 @@
     <div class="ai-chat">
       <div ref="scrollRef" class="ai-chat-body">
         <div v-if="messages.length === 0" class="ai-chat-welcome">
-          <Icon icon="solar:magic-stick-3-bold-duotone" width="28" height="28"/>
+          <Icon icon="psg:sparkles" width="28" height="28"/>
           <p>{{ $t('aiAssistantWelcome') }}</p>
         </div>
         <div v-for="(m, i) in messages" :key="i" class="ai-msg" :class="m.role">

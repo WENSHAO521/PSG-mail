@@ -65,8 +65,8 @@
                   <div class="meta-email">{{ userStore.user.email }}</div>
                   <div class="meta-role" v-if="userStore.user.role?.name">{{ userStore.user.role.name }}</div>
                   <div class="avatar-links">
-                    <button class="link-btn" @click="triggerUpload">{{ $t('uploadAvatar') }}</button>
-                    <button class="link-btn dim" v-if="userStore.avatar" @click="removeAvatar">{{ $t('removeAvatar') }}</button>
+                    <button class="psg-link" @click="triggerUpload">{{ $t('uploadAvatar') }}</button>
+                    <button class="psg-link dim" v-if="userStore.avatar" @click="removeAvatar">{{ $t('removeAvatar') }}</button>
                   </div>
                 </div>
               </div>
@@ -77,12 +77,12 @@
                   <div class="data-val">
                     <template v-if="setNameShow">
                       <el-input v-model="accountName" size="small" style="width:160px"/>
-                      <button class="link-btn" @click="setName">{{ $t('save') }}</button>
-                      <button class="link-btn dim" @click="setNameShow = false">{{ $t('cancel') }}</button>
+                      <button class="psg-link" @click="setName">{{ $t('save') }}</button>
+                      <button class="psg-link dim" @click="setNameShow = false">{{ $t('cancel') }}</button>
                     </template>
                     <template v-else>
                       <span class="val-str">{{ userStore.user.name || '—' }}</span>
-                      <button class="link-btn" @click="showSetName">{{ $t('change') }}</button>
+                      <button class="psg-link" @click="showSetName">{{ $t('change') }}</button>
                     </template>
                   </div>
                 </div>
@@ -94,8 +94,8 @@
                   <span class="data-key">{{ $t('password') }}</span>
                   <div class="data-val">
                     <span class="val-str">••••••••</span>
-                    <button class="link-btn" @click="pwdShow = true">{{ $t('changePwdBtn') }}</button>
-                    <button class="link-btn" :disabled="signOutLoading" @click="signOutOthers">{{ $t('signOutOtherDevices') }}</button>
+                    <button class="psg-link" @click="pwdShow = true">{{ $t('changePwdBtn') }}</button>
+                    <button class="psg-link" :disabled="signOutLoading" @click="signOutOthers">{{ $t('signOutOtherDevices') }}</button>
                   </div>
                 </div>
                 <div class="data-row">
@@ -139,8 +139,8 @@
                   <div class="data-val">
                     <el-input v-model="translateKeyInput" size="small" style="width:170px" clearable
                               :placeholder="userStore.user.googleTranslateKey || $t('optional')"/>
-                    <button class="link-btn" @click="saveTranslateKey">{{ $t('save') }}</button>
-                    <button v-if="userStore.user.googleTranslateKey" class="link-btn" @click="removeTranslateKey">{{ $t('delete') }}</button>
+                    <button class="psg-link" @click="saveTranslateKey">{{ $t('save') }}</button>
+                    <button v-if="userStore.user.googleTranslateKey" class="psg-link" @click="removeTranslateKey">{{ $t('delete') }}</button>
                   </div>
                 </div>
                 <div class="data-row" v-if="trustedSenders.length">
@@ -148,7 +148,7 @@
                   <div class="data-val trusted-list">
                     <span v-for="addr in trustedSenders" :key="addr" class="trusted-item">
                       {{ addr }}
-                      <button class="link-btn" @click="removeTrusted(addr)">{{ $t('delete') }}</button>
+                      <button class="psg-link" @click="removeTrusted(addr)">{{ $t('delete') }}</button>
                     </span>
                   </div>
                 </div>
@@ -270,7 +270,7 @@
                     </div>
                     <div class="notif-device-meta">
                       <span>{{ $t('notifLastSeen') }}: {{ d.lastSeenTime ? dayjs(d.lastSeenTime).format('YYYY-MM-DD HH:mm') : $t('notifNever') }}</span>
-                      <button class="link-btn dim" @click="removeNotifDeviceRow(d)">{{ $t('notifRemoveDevice') }}</button>
+                      <button class="psg-link dim" @click="removeNotifDeviceRow(d)">{{ $t('notifRemoveDevice') }}</button>
                     </div>
                   </div>
                 </div>
@@ -1222,7 +1222,7 @@ function submitPwd() {
   }
 
   .scroll-body {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 40px 32px 64px;
 
@@ -1392,7 +1392,6 @@ function submitPwd() {
   flex: 0 0 auto;
   min-width: 72px;
   height: 36px !important;
-  border-radius: var(--psg-radius-sm) !important;
   margin: 0 !important;
 }
 
@@ -1546,12 +1545,12 @@ function submitPwd() {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
+  --psg-field: var(--psg-surface);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
 }
 
-/* ── Row lists (notifications, external API): one grey card, rows with
+/* ── Row lists (notifications, external API): one card, rows with
    thin separators, like 邮箱管理 / 标签管理. ── */
 .list-body {
   padding: 0;
@@ -1653,10 +1652,9 @@ function submitPwd() {
 
 .meta-role {
   display: inline-flex; align-items: center;
-  font-size: 9px; font-weight: 500;
-  color: var(--psg-text); background: var(--psg-surface-muted);
-  border: 1px solid var(--psg-border);
-  padding: 2px 6px; border-radius: var(--psg-radius-sm);
+  font-size: 11px; font-weight: 500;
+  color: var(--psg-primary-hover); background: var(--psg-primary-muted);
+  padding: 2px 8px; border-radius: var(--psg-radius-full);
   width: fit-content; margin-top: 4px;
 }
 
@@ -1667,10 +1665,10 @@ function submitPwd() {
 
 /* ── Data table ── */
 .data-table {
+  --psg-field: var(--psg-surface);
   display: flex; flex-direction: column;
   padding: 4px 22px;
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
 }
 
@@ -1680,7 +1678,7 @@ function submitPwd() {
   align-items: center;
   min-height: 52px;
   padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--psg-border) 80%, var(--psg-surface));
+  border-bottom: 1px solid var(--psg-border);
   gap: 16px;
 
   &.last, &:last-child { border-bottom: none; }
@@ -1697,7 +1695,7 @@ function submitPwd() {
 }
 
 .plan-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--psg-text-muted);
   margin-bottom: 12px;
@@ -1712,12 +1710,12 @@ function submitPwd() {
 }
 
 .plan-tile {
+  --psg-field: var(--psg-surface);
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
   color: var(--psg-text-secondary);
 }
@@ -1757,16 +1755,6 @@ function submitPwd() {
 }
 
 /* ── Link buttons ── */
-.link-btn {
-  background: transparent; border: none; cursor: pointer;
-  font-size: 12px; font-weight: 500;
-  color: var(--psg-text); padding: 0;
-  text-decoration: underline;
-  transition: opacity 0.12s; user-select: none; font-family: inherit;
-  &:hover { opacity: 0.65; }
-  &.dim { color: var(--psg-text-secondary); font-weight: 500; }
-}
-
 /* ── Editor shell ── */
 /* ── Auto-reply ── */
 .autoreply-toggle {
@@ -1812,9 +1800,10 @@ function submitPwd() {
   font-size: 11px; color: var(--psg-text-secondary);
 }
 .notif-device-tag {
-  font-size: 11px; color: var(--psg-danger);
-  border: 1px solid currentColor; border-radius: var(--psg-radius-xs);
-  padding: 1px 6px;
+  background: var(--psg-danger-muted);
+  font-size: 11px; color: var(--psg-danger-hover);
+  border-radius: var(--psg-radius-full);
+  padding: 1px 8px;
 }
 .notif-device-meta {
   display: flex; align-items: center; gap: 12px;
@@ -1867,22 +1856,6 @@ function submitPwd() {
     height: 46px;
     min-height: 46px;
     padding: 0 12px;
-    border: 1px solid var(--psg-border) !important;
-    border-radius: var(--psg-radius-xs) !important;
-    background: var(--psg-surface-muted) !important;
-    box-shadow: none !important;
-    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
-
-    &:hover {
-      border-color: var(--psg-text-secondary) !important;
-      background: var(--psg-surface) !important;
-    }
-
-    &.is-focus {
-      border-color: var(--psg-focus) !important;
-      background: var(--psg-surface) !important;
-      box-shadow: 0 0 0 2px var(--psg-primary-muted) !important;
-    }
   }
 
   :deep(.el-input__inner) {
@@ -1906,7 +1879,7 @@ function submitPwd() {
 .pwd-field { display: flex; flex-direction: column; gap: 7px; }
 
 .pwd-label {
-  font-size: 10px; font-weight: 500;
+  font-size: 13px; font-weight: 500;
   color: var(--psg-text-secondary);
 }
 

@@ -48,16 +48,13 @@ onMounted(() => setTimeout(showWhatsNewIfUpdated, 1200))
 .wn-title { font-family: var(--psg-font-display); font-stretch: var(--psg-title-stretch); font-size: 22px; font-weight: var(--psg-title-weight); color: var(--psg-text); line-height: 28px; }
 .wn-sub { margin-top: 2px; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--psg-text-muted); }
 
-/* A short changelog: rows on hairlines, not tiles. */
+/* A short changelog: rows parted by space. */
 .wn-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
 
 .wn-item {
   display: flex;
   gap: 12px;
-  padding: 16px 0;
-  border-top: 1px solid var(--psg-border);
-
-  &:last-child { border-bottom: 1px solid var(--psg-border); }
+  padding: 10px 0;
 
   > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   strong { font-size: 14px; font-weight: 500; color: var(--psg-text); }

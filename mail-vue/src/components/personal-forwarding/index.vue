@@ -165,10 +165,10 @@ onMounted(() => { load().catch(() => {}) })
 .is-warning .forwarding-notice-icon { color: var(--psg-warning); }
 
 .forwarding-card {
-  border: 1px solid var(--psg-border);
+  --psg-field: var(--psg-surface);
   overflow: hidden;
   border-radius: var(--psg-radius-lg);
-  background: var(--psg-surface);
+  background: var(--psg-card);
 }
 
 .forwarding-add-row {

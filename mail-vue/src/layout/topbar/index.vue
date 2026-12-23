@@ -218,7 +218,7 @@ function clickLogout() {
   width: 36px !important;
   height: 36px !important;
   border: 0 !important;
-  border-radius: var(--psg-radius-sm) !important;
+  border-radius: var(--psg-radius-full) !important;
   background: transparent !important;
   color: var(--psg-text-secondary) !important;
   display: grid;

@@ -56,11 +56,11 @@ async function emptyFolder() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--psg-border);
-  border-radius: 13px;
-  background: var(--psg-surface);
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: var(--psg-danger-muted);
   color: var(--psg-danger);
   font-size: 12px;
   font-family: var(--psg-font-sans);
@@ -75,6 +75,6 @@ async function emptyFolder() {
   .empty-folder-btn span { display: none; }
 }
 @media (hover: hover) {
-  .empty-folder-btn:hover:not(:disabled) { background: var(--psg-surface-muted); }
+  .empty-folder-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--psg-danger) 16%, transparent); }
 }
 </style>

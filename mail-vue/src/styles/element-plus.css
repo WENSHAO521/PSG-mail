@@ -60,7 +60,7 @@
   --el-color-error-dark-2: var(--psg-danger-dark-2);
 
   --el-font-family: var(--psg-font-sans);
-  /* Corners: controls 10, cards 16, sheets 20. */
+  /* Corners: fields 10, cards 16, sheets 20; buttons are pills. */
   --el-border-radius-base: var(--psg-radius-sm);
   --el-border-radius-small: var(--psg-radius-xs);
   --el-border-radius-round: var(--psg-radius-full);
@@ -78,7 +78,7 @@
   --el-popper-border-radius: var(--psg-radius-md);
   --el-radio-input-border-radius: 50%;
   --el-slider-border-radius: var(--psg-radius-full);
-  --el-tag-border-radius: var(--psg-radius-xs);
+  --el-tag-border-radius: var(--psg-radius-full);
   --el-tag-border-radius-rounded: var(--psg-radius-full);
   --el-tour-border-radius: var(--psg-radius-lg);
   --el-transfer-border-radius: var(--psg-radius-md);
@@ -214,7 +214,7 @@ html.dark {
 }
 
 .el-button:not(.is-circle) {
-  border-radius: var(--psg-radius-sm) !important;
+  border-radius: var(--psg-radius-full) !important;
 }
 
 .el-checkbox__inner {
@@ -245,16 +245,17 @@ html.dark {
 
 
 /* ══════════════════════════════════════════════════════════
-   Component skin — fields are white with a hairline, secondary
-   buttons are white with a hairline, the primary carries the accent.
+   Component skin — fields and secondary buttons are filled, never
+   outlined; the primary carries the accent. A card re-points --psg-field
+   so the fields on it are paper white.
    Overlays float on a small neutral shadow (a hairline ring in dark).
    ══════════════════════════════════════════════════════════ */
 .el-input__wrapper,
 .el-textarea__inner,
 .el-select__wrapper,
 .el-input-tag {
-  background-color: var(--psg-surface) !important;
-  box-shadow: inset 0 0 0 1px var(--psg-border) !important;
+  background-color: var(--psg-field) !important;
+  box-shadow: none !important;
   transition: box-shadow var(--psg-dur-fast) var(--psg-ease), background-color var(--psg-dur-fast) var(--psg-ease);
 }
 
@@ -262,7 +263,7 @@ html.dark {
 .el-textarea__inner:hover,
 .el-select__wrapper:hover,
 .el-input-tag:hover {
-  box-shadow: inset 0 0 0 1px var(--psg-border-strong) !important;
+  box-shadow: inset 0 0 0 1px var(--psg-border) !important;
 }
 
 .el-input__wrapper.is-focus,
@@ -280,16 +281,16 @@ html.dark {
 
 .el-button {
   font-weight: 500;
-  border: 1px solid var(--psg-border);
-  background-color: var(--psg-surface);
+  border: 1px solid transparent;
+  background-color: var(--psg-button);
   color: var(--psg-text);
   transition: background-color var(--psg-dur-fast) var(--psg-ease), border-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease), transform var(--psg-dur-fast) var(--psg-ease);
 }
 
 .el-button:hover,
 .el-button:focus-visible {
-  border-color: var(--psg-border-strong);
-  background-color: var(--psg-surface-muted);
+  border-color: transparent;
+  background-color: var(--psg-button-hover);
   color: var(--psg-text);
 }
 
@@ -333,9 +334,37 @@ html.dark {
 }
 
 .el-button--danger.is-plain {
-  border-color: var(--psg-border);
-  background-color: var(--psg-surface);
-  color: var(--psg-danger);
+  border-color: transparent;
+  background-color: var(--psg-danger-muted);
+  color: var(--psg-danger-hover);
+}
+
+/* A dialog is paper again, even when it opens from inside a card. */
+.el-dialog,
+.el-message-box,
+.el-drawer,
+.el-popper {
+  --psg-field: var(--psg-surface-muted);
+}
+
+.el-button.is-disabled:not(.is-text):not(.is-link),
+.el-button.is-disabled:not(.is-text):not(.is-link):hover {
+  border-color: transparent;
+  background-color: var(--psg-button);
+  color: var(--psg-text-muted);
+  opacity: .7;
+}
+
+.el-input-number__decrease,
+.el-input-number__increase {
+  background: transparent !important;
+  border-color: var(--psg-border) !important;
+}
+
+.el-input-group__append,
+.el-input-group__prepend {
+  background-color: var(--psg-field) !important;
+  box-shadow: none !important;
 }
 
 .el-button.is-text,
@@ -372,6 +401,7 @@ html.dark {
 }
 
 .el-tag {
+  border-radius: var(--psg-radius-full);
   border: 0;
   font-weight: 500;
 }

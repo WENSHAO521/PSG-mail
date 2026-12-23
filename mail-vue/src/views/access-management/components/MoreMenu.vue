@@ -26,8 +26,8 @@ defineProps({
   width: 30px;
   height: 30px;
   flex-shrink: 0;
-  border: 1px solid transparent;
-  border-radius: var(--psg-radius-sm);
+  border: 0;
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-muted);
   cursor: pointer;

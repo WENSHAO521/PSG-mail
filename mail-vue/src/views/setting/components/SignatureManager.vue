@@ -223,13 +223,13 @@ defineExpose({ save, saving })
 
 <style scoped>
 .card-body {
-  border: 1px solid var(--psg-border);
+  --psg-field: var(--psg-surface);
   padding: 20px 22px;
   margin-bottom: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--psg-surface);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
 }
 
@@ -272,7 +272,7 @@ defineExpose({ save, saving })
   height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: var(--psg-surface);
   color: var(--psg-text);
   font: inherit;
@@ -323,7 +323,7 @@ defineExpose({ save, saving })
   padding: 1px 6px;
   border-radius: var(--psg-radius-full);
   background: var(--psg-primary-muted);
-  color: var(--psg-primary);
+  color: var(--psg-primary-hover);
   font-size: 10.5px;
   font-weight: 500;
 }
@@ -377,7 +377,7 @@ defineExpose({ save, saving })
   background-color: var(--psg-surface) !important;
 }
 
-/* Same field skin as the name input above (and every other Mist field):
+/* Same field skin as the name input above (and every other field on a card):
    a borderless surface well that picks up the 2px accent ring on focus. */
 .editor-shell {
   border-radius: var(--psg-radius-sm);
@@ -389,8 +389,7 @@ defineExpose({ save, saving })
   &:focus-within { box-shadow: 0 0 0 2px var(--psg-primary); }
 }
 
-/* Compose's toolbar is a grey pill floating above the page; inside this
-   small field that read as a box inside a box. Here the toolbar is a flat
+/* In this small field the toolbar is a flat
    strip on the field itself, split from the text by a hairline. */
 .editor-shell :deep(.tox .tox-editor-header) {
   padding: 6px 8px !important;

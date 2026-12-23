@@ -5,10 +5,6 @@
       <!-- Page header -->
       <section class="workspace-hero" aria-labelledby="groups-title">
         <div>
-          <div class="workspace-eyebrow">
-            <span class="workspace-eyebrow-mark" aria-hidden="true" />
-            {{ $t('contactGroups') }}
-          </div>
           <h1 id="groups-title">{{ $t('contactGroups') }}</h1>
           <p>{{ $t('groupsDesc') }}</p>
         </div>
@@ -407,10 +403,7 @@ function sendToGroup(g) {
 <style lang="scss" scoped>
 .ct-filter {
   display: inline-flex;
-  padding: 3px;
-  gap: 2px;
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-md);
+  gap: 4px;
 
   button {
     border: 0;
@@ -419,11 +412,11 @@ function sendToGroup(g) {
     font-size: 12.5px;
     font-weight: 500;
     padding: 6px 12px;
-    border-radius: var(--psg-radius-sm);
+    border-radius: var(--psg-radius-full);
     cursor: pointer;
     white-space: nowrap;
 
-    &.active { background: var(--psg-surface); color: var(--psg-text); }
+    &.active { background: var(--psg-surface-active); color: var(--psg-text); font-weight: 600; }
   }
 }
 
@@ -448,9 +441,7 @@ function sendToGroup(g) {
   align-items: center;
   gap: 12px;
   padding: 10px 4px;
-  border-bottom: 1px solid var(--psg-border);
 
-  &:last-child { border-bottom: 0; }
 }
 
 .ct-main { flex: 1; min-width: 0; }
@@ -472,7 +463,7 @@ function sendToGroup(g) {
   font-size: 11px;
   font-weight: 500;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--psg-radius-full);
   color: var(--psg-primary);
   background: var(--psg-primary-muted-strong);
 }
@@ -509,132 +500,24 @@ function sendToGroup(g) {
   }
 }
 
-.page-outer {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 28px 32px 56px;
-
-  @media (max-width: 960px)  { padding: 20px 24px 40px; }
-  @media (max-width: 640px)  { padding: 16px 16px 32px; }
-}
-
-.space-y {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 /* ── Page header ── */
-.page-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  margin: 0;
-  font-family: var(--psg-font-display);
-  font-stretch: var(--psg-title-stretch);
-  font-size: 32px;
-  font-weight: var(--psg-title-weight);
-  letter-spacing: -.01em;
-  line-height: 40px;
-  color: var(--psg-text);
-}
-
-.page-subtitle {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--psg-text-secondary);
-}
-
-.page-stats {
-  margin: 8px 0 0;
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--psg-text-muted);
-}
-
-.create-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 /* ── Toolbar ── */
-.header-actions {
-  padding: 8px 12px;
-  min-height: 44px;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-md);
-  border: 0;
-
-  :deep(.el-input__wrapper) {
-    height: 30px;
-    box-shadow: none !important;
-    border: 0;
-    background: var(--psg-surface-muted);
-    border-radius: var(--psg-radius-sm);
-    transition: border-color 0.12s;
-    &:hover { border-color: var(--psg-border-strong); }
-  }
-  :deep(.el-input__wrapper.is-focus) {
-    border-color: var(--psg-primary) !important;
-  }
-
-  .search-input {
-    width: min(280px, calc(100vw - 200px));
-    flex-shrink: 0;
-  }
-}
-
 /* Empty state */
-.empty-state {
-  display: flex; flex-direction: column;
-  align-items: flex-start; gap: 6px;
-  padding: 40px 24px;
-  background: var(--psg-surface-muted);
-  border: 0;
-  border-radius: var(--psg-radius-md);
-  max-width: 480px;
-  margin: 8px auto 0;
-  text-align: left;
-}
-.empty-icon { color: var(--psg-text-secondary); opacity: 0.4; }
-.empty-title { font-size: 14.5px; font-weight: 500; color: var(--psg-text); }
-.empty-desc  { font-size: 12.5px; color: var(--psg-text-secondary); line-height: 1.5; }
-.empty-btn { margin-top: 10px; }
-
 /* ── Card grid ── */
 .grp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
-  padding: 16px;
+  padding: 0;
 }
 
 .grp-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--psg-surface-muted);
-  border: 0;
-  border-radius: var(--psg-radius-md);
+  background: var(--psg-card);
+  border-radius: var(--psg-radius-lg);
   padding: 16px;
-  transition: border-color 0.16s ease;
-
-  @media (hover: hover) {
-    &:hover { border-color: var(--psg-border-strong); }
-  }
 }
 
 .grp-card-head {
@@ -651,7 +534,7 @@ function sendToGroup(g) {
 
 .grp-avatar {
   width: 34px; height: 34px; border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface);
   border: 0;
   color: var(--psg-text); font-size: 13px; font-weight: 500;
   display: flex; align-items: center; justify-content: center;
@@ -680,10 +563,10 @@ function sendToGroup(g) {
   display: flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; flex-shrink: 0;
   border: none; background: transparent;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   color: var(--psg-text-secondary);
   transition: background 0.10s, color 0.10s;
-  &:hover { background: var(--psg-surface-muted); color: var(--psg-text); }
+  &:hover { background: var(--psg-surface-active); color: var(--psg-text); }
 }
 
 :deep(.danger-item) { color: var(--psg-danger) !important; }
@@ -692,7 +575,7 @@ function sendToGroup(g) {
 .member-preview {
   display: flex; flex-direction: column; gap: 5px;
   padding: 10px 12px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface);
   border: 0;
   border-radius: var(--psg-radius-sm);
 }
@@ -722,7 +605,7 @@ function sendToGroup(g) {
 .member-preview-empty {
   font-size: 12.5px; color: var(--psg-text-muted);
   padding: 10px 12px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface);
   border: 0;
   border-radius: var(--psg-radius-sm);
 }
@@ -731,8 +614,7 @@ function sendToGroup(g) {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px;
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--psg-border);
+  padding-top: 4px;
 }
 
 .grp-action {
@@ -748,7 +630,6 @@ function sendToGroup(g) {
 .send-btn {
   height: 30px; padding: 0 12px;
   font-size: 12px; font-weight: 500;
-  border-radius: var(--psg-radius-sm) !important;
   :deep(svg) { margin-right: 5px; }
 
   /* Keep disabled actions neutral even when Element Plus derives the state
@@ -780,9 +661,9 @@ function sendToGroup(g) {
 
 .add-member-btn {
   display: flex; align-items: center; gap: 4px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-button);
   border: 0;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   font-size: 12px; font-weight: 500;
   color: var(--psg-text-secondary); padding: 4px 10px;
   transition: border-color 0.12s, color 0.12s; font-family: inherit;
@@ -835,7 +716,7 @@ function sendToGroup(g) {
   display: flex; align-items: center; justify-content: center;
   width: 24px; height: 24px;
   border: none; background: transparent;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   color: var(--psg-text-secondary); flex-shrink: 0;
   transition: background 0.10s, color 0.10s;
   &:hover { background: var(--psg-danger-muted); color: var(--psg-danger); }
@@ -844,6 +725,5 @@ function sendToGroup(g) {
 .drawer-footer {
   display: flex; justify-content: flex-end; gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--psg-border);
 }
 </style>

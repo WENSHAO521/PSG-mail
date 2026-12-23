@@ -67,10 +67,10 @@ onMounted(() => { loadAudit().catch(() => {}) })
 }
 
 .af-card {
-  border: 1px solid var(--psg-border);
+  --psg-field: var(--psg-surface);
   overflow: hidden;
   border-radius: var(--psg-radius-lg);
-  background: var(--psg-surface);
+  background: var(--psg-card);
 }
 
 .af-row {
@@ -80,7 +80,7 @@ onMounted(() => { loadAudit().catch(() => {}) })
   gap: 20px;
   min-height: 64px;
   padding: 12px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--psg-border) 80%, var(--psg-surface));
+  border-bottom: 1px solid var(--psg-border);
   color: var(--psg-text);
   font-size: 14px;
   font-weight: 500;
@@ -97,7 +97,7 @@ onMounted(() => { loadAudit().catch(() => {}) })
   gap: 16px;
   align-items: center;
   padding: 14px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--psg-border) 80%, var(--psg-surface));
+  border-bottom: 1px solid var(--psg-border);
   font-size: 12px;
   &:last-child { border-bottom: 0; }
 }

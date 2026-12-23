@@ -165,28 +165,26 @@ function primaryAction() {
   flex-shrink: 0;
 }
 
-/* Tabs: text with the accent rule under the open one, on a hairline. */
+/* Same switch as every other list filter: the open one is filled. */
 .tab-bar {
   display: flex;
-  align-items: stretch;
-  gap: 24px;
+  align-items: center;
+  gap: 4px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--psg-border);
   max-width: 100%;
   scrollbar-width: none;
 
   &::-webkit-scrollbar { display: none; }
-
-  @media (max-width: 640px) { gap: 16px; }
 }
 
 .tab-btn {
+  border-radius: var(--psg-radius-full);
   position: relative;
   flex-shrink: 0;
-  height: 40px;
-  padding: 0;
+  height: 34px;
+  padding: 0 14px;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   font-family: var(--psg-font-sans);
   color: var(--psg-text-muted);
   background: transparent;
@@ -195,26 +193,14 @@ function primaryAction() {
   white-space: nowrap;
   transition: color var(--psg-dur-fast) var(--psg-ease);
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    border-radius: 2px 2px 0 0;
-    background: transparent;
-  }
-
   @media (hover: hover) {
     &:not(.active):hover { color: var(--psg-text); }
   }
 
   &.active {
+    background: var(--psg-surface-active);
     color: var(--psg-text);
-    font-weight: 500;
-
-    &::after { background: var(--psg-primary); }
+    font-weight: 600;
   }
 }
 </style>
