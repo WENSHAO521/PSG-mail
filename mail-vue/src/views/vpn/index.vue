@@ -356,8 +356,9 @@ h2 {
   h1 {
     margin: 0;
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     font-size: 32px;
-    font-weight: 400;
+    font-weight: var(--psg-title-weight);
     letter-spacing: -.01em;
     line-height: 40px;
     color: var(--psg-text);

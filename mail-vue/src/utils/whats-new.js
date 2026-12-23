@@ -6,6 +6,27 @@ const SEEN_KEY = 'psg-whats-new-seen'
 // updates silently.
 export const RELEASE_NOTES = [
   {
+    version: '3.4.0',
+    date: '2026-12-23',
+    items: [
+      {
+        icon: 'psg:palette',
+        zh: { title: '全新界面', desc: '邮箱铺在一幅手绘全景前，天色随早晚变化；没有打开邮件时就能看到它。' },
+        en: { title: 'A new look', desc: 'The mailbox now lies in front of a drawn panorama whose sky follows the time of day. Close a mail to see it.' },
+      },
+      {
+        icon: 'psg:all-mail',
+        zh: { title: '导航移到左侧', desc: '发邮件、文件夹、标签、分组、模板、规则和管理页面都在同一列。' },
+        en: { title: 'Navigation on the left', desc: 'Compose, folders, labels, groups, templates, rules and the admin pages are now in one column.' },
+      },
+      {
+        icon: 'psg:filter',
+        zh: { title: '列表内筛选', desc: '点列表上方的漏斗图标筛选当前文件夹；顶部搜索框仍搜索全部邮箱。' },
+        en: { title: 'Filter a list', desc: 'Use the funnel above a list to filter that folder. The search box at the top still searches every mailbox.' },
+      },
+    ],
+  },
+  {
     version: '3.3.0',
     date: '2026-10-10',
     items: [

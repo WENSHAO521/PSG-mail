@@ -47,7 +47,7 @@
     <div v-if="searched" class="results-block">
       <div class="results-count" v-if="results.length">{{ $t('searchResultCount', { count: results.length }) }}</div>
       <div v-if="!loading && !results.length" class="empty-state">
-        <Icon icon="psg:file-search" width="32" height="32" class="empty-icon"/>
+        <Scene name="search" />
         <div class="empty-title">{{ $t('noSearchResults') }}</div>
       </div>
 
@@ -75,6 +75,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { ref, defineOptions, onMounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -237,8 +238,9 @@ function openResult(item) {
 .search-title {
   margin: 0 0 -2px;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 26px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   line-height: 32px;
   color: var(--psg-text);
 }
@@ -327,8 +329,9 @@ function openResult(item) {
 .results-count { font-size: 12px; color: var(--psg-text-secondary); }
 
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 0; }
-.empty-icon { color: var(--psg-text-secondary); opacity: 0.35; }
 .empty-title { font-size: 13.5px; color: var(--psg-text-secondary); }
+
+.result-list:empty { display: none; }
 
 .result-list {
   background: var(--psg-surface);

@@ -1,6 +1,5 @@
 <template>
-  <!-- Mist phone navigation: a floating ink bar, with Compose as its own
-       accent button just above it. -->
+  <!-- Phone navigation, with Compose as its own button just above it. -->
   <button v-if="canSend && onMailScreen && !uiStore.composeDocked" type="button" class="m-fab" @click="openCompose">
     <Icon icon="psg:compose" width="19" height="19" />
     <span>{{ $t('compose') }}</span>
@@ -52,7 +51,7 @@ function openCompose() {
 </script>
 
 <style scoped lang="scss">
-/* Edge-to-edge tab bar on a hairline; the open tab is ink, the rest muted. */
+/* Edge-to-edge tab bar; the open tab has a pill behind its icon. */
 .m-tabbar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -60,7 +59,7 @@ function openCompose() {
   height: calc(64px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--psg-border);
-  background: var(--psg-canvas);
+  background: var(--psg-surface);
 }
 
 .m-tab {
@@ -69,7 +68,7 @@ function openCompose() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   height: 100%;
   border: 0;
   background: transparent;
@@ -81,19 +80,16 @@ function openCompose() {
 
   &.active {
     color: var(--psg-text);
-    font-weight: 500;
+    font-weight: 600;
 
-    &::before {
-      content: '';
-      position: absolute;
-      top: -1px;
-      left: 50%;
-      width: 24px;
-      height: 2px;
-      margin-left: -12px;
-      border-radius: 0 0 2px 2px;
-      background: var(--psg-primary);
-    }
+    svg { background: var(--psg-surface-active); color: var(--psg-primary); }
+  }
+
+  svg {
+    box-sizing: content-box;
+    padding: 3px 16px;
+    border-radius: var(--psg-radius-full);
+    transition: background-color var(--psg-dur-fast) var(--psg-ease);
   }
 }
 
@@ -108,11 +104,11 @@ function openCompose() {
   height: 48px;
   padding: 0 20px 0 16px;
   border: 0;
-  border-radius: var(--psg-radius-lg);
+  border-radius: var(--psg-radius-full);
   background: var(--psg-primary);
   color: var(--psg-on-primary);
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: var(--psg-shadow-md);
   transition: transform var(--psg-dur-fast) var(--psg-ease);
 

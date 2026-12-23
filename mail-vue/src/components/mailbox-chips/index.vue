@@ -1,5 +1,5 @@
 <template>
-  <!-- Mist mailbox switcher: "All mailboxes" plus one chip per address the
+  <!-- Mailbox switcher: "All mailboxes" plus one chip per address the
        user can read. Only shown when there is more than one address. Chips
        that don't fit the list's width fold into a "+N" menu; the open
        mailbox always stays visible. -->

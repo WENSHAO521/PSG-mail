@@ -60,7 +60,7 @@
   --el-color-error-dark-2: var(--psg-danger-dark-2);
 
   --el-font-family: var(--psg-font-sans);
-  /* Proof corners: controls 8, cards 12, overlays 14. */
+  /* Corners: controls 10, cards 16, sheets 20. */
   --el-border-radius-base: var(--psg-radius-sm);
   --el-border-radius-small: var(--psg-radius-xs);
   --el-border-radius-round: var(--psg-radius-full);
@@ -109,7 +109,7 @@
   --el-box-shadow-lighter: var(--psg-shadow-xs);
   --el-box-shadow-dark: var(--psg-shadow-lg);
 
-  --el-mask-color: rgba(24, 24, 27, .28);
+  --el-mask-color: var(--bg-overlay);
 }
 
 /* `html.dark` (0,1,1) outranks a bare `:root` (0,1,0) — element-plus's own
@@ -185,7 +185,7 @@ html.dark {
   --el-fill-color-light: var(--psg-surface-muted);
   --el-fill-color-lighter: var(--psg-canvas);
 
-  --el-mask-color: rgba(0, 0, 0, .6);
+  --el-mask-color: var(--bg-overlay);
 }
 
 /* Some Element Plus component maps stamp their own custom property on the
@@ -245,7 +245,7 @@ html.dark {
 
 
 /* ══════════════════════════════════════════════════════════
-   Proof component skin — fields are white with a hairline, secondary
+   Component skin — fields are white with a hairline, secondary
    buttons are white with a hairline, the primary carries the accent.
    Overlays float on a small neutral shadow (a hairline ring in dark).
    ══════════════════════════════════════════════════════════ */
@@ -410,7 +410,7 @@ html.dark {
 
 /* Tabs: text with an accent rule under the active one. */
 .el-tabs__item {
-  font-weight: 500;
+  font-weight: 550;
 }
 
 .el-tabs__nav-wrap::after {

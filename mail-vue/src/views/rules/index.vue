@@ -48,9 +48,7 @@
       </header>
 
       <div v-if="!rulesStore.rules.length && !editorOpen" class="empty-state">
-        <div class="empty-icon-wrap">
-          <Icon icon="psg:tag" width="26" height="26" aria-hidden="true" />
-        </div>
+        <Scene name="rules" />
         <h3>{{ $t('noRules') }}</h3>
         <p>{{ $t('noRulesDesc') }}</p>
         <el-button type="primary" class="empty-action" @click="openAdd">
@@ -212,6 +210,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
@@ -416,8 +415,9 @@ function actionLabel(action, actionValue) {
   margin: 0 0 4px;
   color: var(--psg-text);
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
   line-height: 40px;
 }
@@ -577,7 +577,6 @@ function actionLabel(action, actionValue) {
 }
 
 .empty-state {
-  border: 1px solid var(--psg-border);
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -587,16 +586,7 @@ function actionLabel(action, actionValue) {
   border-radius: var(--psg-radius-lg);
 }
 
-.empty-icon-wrap {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 16px;
-  place-items: center;
-  color: var(--psg-text-muted);
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-sm);
-}
+.empty-state .scene { margin-bottom: 20px; }
 
 .empty-state h3 {
   margin: 0 0 4px;

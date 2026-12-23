@@ -93,7 +93,7 @@
 
       <!-- Empty states -->
       <div v-if="!tplList.length" class="workspace-empty">
-        <div class="workspace-empty-icon"><Icon icon="psg:template" width="26" height="26" aria-hidden="true"/></div>
+        <Scene name="templates" />
         <h3>{{ $t('noTemplates') }}</h3>
         <p>{{ $t('templatesEmptyDesc') }}</p>
         <el-button type="primary" class="workspace-empty-action" @click="openAdd">
@@ -103,7 +103,7 @@
       </div>
 
       <div v-else-if="!filteredList.length" class="workspace-empty">
-        <div class="workspace-empty-icon"><Icon icon="psg:file-search" width="26" height="26" aria-hidden="true"/></div>
+        <Scene name="templates" />
         <h3>{{ $t('noMatchingTemplates') }}</h3>
         <p>{{ $t('noMatchingTemplatesDesc') }}</p>
       </div>
@@ -260,6 +260,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { reactive, ref, computed, onMounted, defineOptions, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
@@ -527,8 +528,9 @@ function useTemplate(tpl) {
 .page-title {
   margin: 0;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
   line-height: 40px;
   color: var(--psg-text);

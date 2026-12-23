@@ -1,36 +1,8 @@
 <template>
-  <!-- Mist top bar (desktop): brand · section nav · global search · compose,
-       notifications and the account menu. Replaces the old sidebar. -->
+  <!-- Top strip (desktop): global search, notifications, account, theme.
+       It sits on the sky above the sheet; brand, Compose and every section
+       link are in the side column (layout/folders). -->
   <header class="topbar">
-    <div class="tb-brand" @click="router.push({ name: 'email' })">
-      <BrandLogo class="tb-mark" />
-      <span class="tb-name">PSG Mail</span>
-    </div>
-
-    <nav class="tb-nav" :aria-label="$t('menu')">
-      <button v-for="item in sections" :key="item.key" type="button" class="tb-nav-item"
-              :class="{ active: item.active }" @click="router.push({ name: item.route })">
-        {{ $t(item.labelKey) }}
-      </button>
-      <el-dropdown v-if="adminItems.length" trigger="click" placement="bottom-start">
-        <button type="button" class="tb-nav-item" :class="{ active: adminActive }">
-          {{ $t('manage') }}
-          <Icon icon="psg:chevron-down" width="12" height="12" />
-        </button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item v-for="item in adminItems" :key="item.name"
-                              @click="router.push({ name: item.name })">
-              <div class="tb-menu-item">
-                <Icon :icon="item.icon" width="16" height="16" />
-                <span>{{ $t(item.labelKey) }}</span>
-              </div>
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </nav>
-
     <form class="tb-search" role="search" @submit.prevent="submitSearch">
       <Icon icon="psg:search" width="16" height="16" aria-hidden="true" />
       <label for="tb-search-input" class="tb-sr">{{ $t('search') }}</label>
@@ -38,11 +10,6 @@
              :placeholder="$t('searchAllMailboxes')" @keydown.esc="query = ''; searchRef?.blur()" />
       <kbd class="tb-kbd">/</kbd>
     </form>
-
-    <button v-if="canSend" type="button" class="tb-compose" @click="openCompose">
-      <Icon icon="psg:compose" width="16" height="16" />
-      <span>{{ $t('compose') }}</span>
-    </button>
 
     <div class="tb-icon-wrap">
       <NotificationPanel />
@@ -118,44 +85,22 @@ const THEME_OPTIONS = [
   { mode: 'dark', labelKey: 'themeDark' },
   { mode: 'system', labelKey: 'themeSystem' },
 ]
-import BrandLogo from "@/components/brand-logo/index.vue"
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import router from '@/router/index.js'
 import { useUiStore } from '@/store/ui.js'
 import { useUserStore } from '@/store/user.js'
 import { useSettingStore } from '@/store/setting.js'
 import { useNotificationStore } from '@/store/notification.js'
-import { hasPerm } from '@/perm/perm.js'
 import { logout } from '@/request/login.js'
 import NotificationPanel from '@/components/notification-panel/index.vue'
 
-const route = useRoute()
 const uiStore = useUiStore()
 const userStore = useUserStore()
 const settingStore = useSettingStore()
 const notificationStore = useNotificationStore()
 
-const canSend = computed(() => hasPerm('email:send'))
 const initial = computed(() => ((userStore.user?.name || userStore.user?.email || '?')[0] || '?').toUpperCase())
-
-const MAIL_ROUTES = new Set(['email', 'all-inbox', 'send', 'draft', 'star', 'archive', 'spam', 'trash', 'label', 'search', 'scheduled'])
-const sections = computed(() => [
-  { key: 'mail', route: 'email', labelKey: 'mailSection', active: MAIL_ROUTES.has(route.meta?.name) },
-  { key: 'groups', route: 'groups', labelKey: 'contactGroups', active: route.meta?.name === 'groups' },
-  { key: 'templates', route: 'templates', labelKey: 'templates', active: route.meta?.name === 'templates' },
-  { key: 'rules', route: 'rules', labelKey: 'subjectKeywords', active: route.meta?.name === 'rules' },
-])
-
-const ADMIN_ITEMS = [
-  { name: 'analysis',    labelKey: 'analytics',        icon: 'psg:analytics', perm: 'analysis:query' },
-  { name: 'access-mgmt', labelKey: 'accessManagement', icon: 'psg:group',     perm: ['user:query', 'role:query', 'reg-key:query'] },
-  { name: 'all-email',   labelKey: 'allMail',          icon: 'psg:all-mail',  perm: 'all-email:query' },
-  { name: 'sys-setting', labelKey: 'SystemSettings',   icon: 'psg:system',    perm: 'setting:query' },
-]
-const adminItems = computed(() => ADMIN_ITEMS.filter(item => hasPerm(item.perm)))
-const adminActive = computed(() => ADMIN_ITEMS.some(item => item.name === route.meta?.name))
 
 /* Global search: Enter opens the Search page with the query; "/" focuses. */
 const query = ref('')
@@ -176,10 +121,6 @@ function onSlash(e) {
 }
 onMounted(() => window.addEventListener('keydown', onSlash))
 onUnmounted(() => window.removeEventListener('keydown', onSlash))
-
-function openCompose() {
-  uiStore.writerRef?.open?.()
-}
 
 const languageOptions = [
   { value: 'zh', label: '中文' },
@@ -206,109 +147,30 @@ function clickLogout() {
 </script>
 
 <style scoped lang="scss">
-/* Proof top bar: brand over the folder column, text tabs with an accent
-   rule under the current section, search, then actions. One hairline
-   below separates it from the sheet. */
 .topbar {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 56px;
+  gap: 8px;
+  height: 60px;
   padding: 0 16px 0 0;
-  border-bottom: 1px solid var(--psg-border);
-  background: var(--psg-canvas);
 }
-
-.tb-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 240px;
-  height: 100%;
-  padding-left: 20px;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.tb-mark {
-  width: 18px;
-  height: 22px;
-  color: var(--psg-text);
-}
-
-.tb-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--psg-text);
-}
-
-.tb-nav {
-  display: flex;
-  align-self: stretch;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.tb-nav-item {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 100%;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: var(--psg-text-muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--psg-dur-fast) var(--psg-ease);
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: -1px;
-    height: 2px;
-    border-radius: 2px 2px 0 0;
-    background: transparent;
-    transition: background-color var(--psg-dur-fast) var(--psg-ease);
-  }
-
-  @media (hover: hover) {
-    &:hover:not(.active) { color: var(--psg-text); }
-  }
-
-  &.active {
-    color: var(--psg-text);
-
-    &::after { background: var(--psg-primary); }
-  }
-}
-
-.tb-nav :deep(.el-dropdown) { height: 100%; line-height: inherit; }
 
 .tb-search {
   flex: 1;
-  max-width: 480px;
+  max-width: 560px;
   min-width: 200px;
-  margin-left: 8px;
   margin-right: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 8px 0 12px;
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface);
-  box-shadow: inset 0 0 0 1px var(--psg-border);
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--psg-radius-full);
+  background: var(--on-sky-active);
   color: var(--psg-text-muted);
-  transition: box-shadow var(--psg-dur-fast) var(--psg-ease);
+  transition: box-shadow var(--psg-dur-fast) var(--psg-ease), background-color var(--psg-dur-fast) var(--psg-ease);
 
-  &:focus-within { box-shadow: inset 0 0 0 1px var(--psg-primary), 0 0 0 3px var(--psg-primary-muted); }
+  &:focus-within { background: var(--psg-surface); box-shadow: 0 0 0 2px var(--psg-primary); }
 
   input {
     flex: 1;
@@ -330,10 +192,8 @@ function clickLogout() {
   font-size: 12px;
   line-height: 16px;
   padding: 0 6px;
-  border: 1px solid var(--psg-border);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: var(--psg-surface-muted);
+  border-radius: 5px;
+  background: var(--psg-surface-active);
   color: var(--psg-text-muted);
 }
 
@@ -343,29 +203,6 @@ function clickLogout() {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
-}
-
-.tb-spacer { flex: 1; }
-
-.tb-compose {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 16px 0 12px;
-  border: 0;
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-primary);
-  color: var(--psg-on-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color var(--psg-dur-fast) var(--psg-ease), transform var(--psg-dur-fast) var(--psg-ease);
-
-  @media (hover: hover) { &:hover { background: var(--psg-primary-hover); } }
-  &:active { transform: scale(.98); }
 }
 
 .tb-icon-wrap { display: contents; }
@@ -391,7 +228,7 @@ function clickLogout() {
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
 
   @media (hover: hover) {
-    &:hover { background: var(--psg-surface-active) !important; color: var(--psg-text) !important; }
+    &:hover:not(.tb-avatar) { background: var(--on-sky-active) !important; color: var(--psg-text) !important; }
   }
 }
 
@@ -401,8 +238,8 @@ function clickLogout() {
   margin-left: 4px;
   overflow: hidden;
   border-radius: 50% !important;
-  background: var(--psg-surface-active) !important;
-  color: var(--psg-text) !important;
+  background: var(--psg-text) !important;
+  color: var(--psg-surface) !important;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -450,7 +287,4 @@ function clickLogout() {
 
 .tb-danger, .tb-danger > svg:first-child { color: var(--psg-danger) !important; }
 
-@media (max-width: 1280px) {
-  .tb-brand { width: 208px; }
-}
 </style>

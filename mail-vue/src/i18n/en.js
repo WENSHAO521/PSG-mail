@@ -330,6 +330,8 @@ const en = {
     newPassword: 'New password',
     confirmPassword: 'Confirm password',
     add: 'Add',
+    filterList: 'Filter this list',
+    toolsSection: 'Tools',
     manage: 'Manage',
     rename: 'Rename',
     delete: 'Delete',

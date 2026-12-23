@@ -53,24 +53,24 @@ defineProps({
 
 <style lang="scss" scoped>
 .mail-row-wrap {
-  padding: 0 16px 8px;
+  padding: 0 8px;
 }
 
 .mail-row.skel {
   display: grid;
-  grid-template-columns: 56px 1fr auto;
+  grid-template-columns: 36px 1fr auto;
   gap: 12px;
-  min-height: 96px;
-  padding: 14px;
+  height: 76px;
+  padding: 10px 12px 10px 14px;
   border-radius: var(--psg-radius-sm);
   background: transparent;
   pointer-events: none;
 }
 
 .skel-avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--psg-radius-sm);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: var(--psg-surface-active);
   flex-shrink: 0;
   align-self: flex-start;

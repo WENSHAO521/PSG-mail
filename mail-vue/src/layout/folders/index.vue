@@ -1,8 +1,17 @@
 <template>
-  <!-- Proof folder column: plain rows on the canvas; the open folder gets a
-       surface step and the accent margin mark at its left edge. On phones the same list is a slide-in sheet
-       opened from the mobile header's title. -->
+  <!-- Side column: brand, Compose, mail folders, labels, then the tools and
+       (for admins) the management pages. It has no background of its own on
+       desktop, the panorama is behind it; the open entry is a paper pill.
+       On phones the same list is a slide-in sheet opened from the title. -->
   <div class="folders-host">
+  <div class="side-brand" role="link" tabindex="0" @click="go({ name: 'email' })" @keydown.enter="go({ name: 'email' })">
+    <BrandLogo class="side-mark" />
+    <span>PSG Mail</span>
+  </div>
+  <button v-if="hasPerm('email:send')" type="button" class="side-compose" @click="uiStore.writerRef?.open?.()">
+    <Icon icon="psg:compose" width="17" height="17" />
+    <span>{{ $t('compose') }}</span>
+  </button>
   <div class="folders-backdrop" :data-open="String(uiStore.asideShow)" @click="uiStore.asideShow = false"></div>
   <nav ref="sheetRef" class="folders" :data-open="String(uiStore.asideShow)" :aria-label="$t('mailSection')"
        :style="sheetDx ? { transform: `translateX(${sheetDx}px)`, transition: 'none' } : null">
@@ -41,6 +50,27 @@
         <Icon icon="psg:more" width="16" height="16" />
       </button>
     </div>
+
+    <div class="folders-title"><span>{{ $t('toolsSection') }}</span></div>
+    <button v-for="f in TOOLS" :key="f.name" type="button" class="folder"
+            :class="{ active: route.meta?.name === f.name }" @click="go({ name: f.name })">
+      <Icon :icon="f.icon" width="16" height="16" class="folder-icon" />
+      <span class="folder-label">{{ $t(f.labelKey) }}</span>
+    </button>
+
+    <template v-if="visibleAdmin.length">
+      <button type="button" class="folders-title folders-toggle" :aria-expanded="adminOpen" @click="toggleAdmin">
+        <span>{{ $t('manage') }}</span>
+        <Icon icon="psg:chevron-down" width="13" height="13" />
+      </button>
+      <template v-if="adminOpen">
+        <button v-for="f in visibleAdmin" :key="f.name" type="button" class="folder"
+                :class="{ active: route.meta?.name === f.name }" @click="go({ name: f.name })">
+          <Icon :icon="f.icon" width="16" height="16" class="folder-icon" />
+          <span class="folder-label">{{ $t(f.labelKey) }}</span>
+        </button>
+      </template>
+    </template>
     <LabelEditor ref="labelEditorRef" @created="l => go({ name: 'label', params: { id: l.labelId } })"
                  @deleted="onLabelDeleted" />
   </nav>
@@ -48,7 +78,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, onMounted, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { bindHorizontalDrag, committed, haptic, isTouchLayout } from '@/utils/gestures.js'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -60,6 +90,7 @@ import { useAccountStore } from '@/store/account.js'
 import { refreshUnreadCounts } from '@/utils/unread-counts.js'
 import { useLabelStore } from '@/store/label.js'
 import { hasPerm } from '@/perm/perm.js'
+import BrandLogo from '@/components/brand-logo/index.vue'
 import LabelEditor from '@/components/label-editor/index.vue'
 
 const { t } = useI18n()
@@ -91,6 +122,37 @@ const FOLDERS = [
 ]
 const visibleFolders = computed(() => FOLDERS.filter(f => !f.perm || hasPerm(f.perm)))
 
+const TOOLS = [
+  { name: 'groups',    labelKey: 'contactGroups',   icon: 'psg:group' },
+  { name: 'templates', labelKey: 'templates',       icon: 'psg:template' },
+  { name: 'rules',     labelKey: 'subjectKeywords', icon: 'psg:filter' },
+]
+const ADMIN = [
+  { name: 'analysis',    labelKey: 'analytics',        icon: 'psg:analytics', perm: 'analysis:query' },
+  { name: 'access-mgmt', labelKey: 'accessManagement', icon: 'psg:user',      perm: ['user:query', 'role:query', 'reg-key:query'] },
+  { name: 'all-email',   labelKey: 'allMail',          icon: 'psg:all-mail',  perm: 'all-email:query' },
+  { name: 'sys-setting', labelKey: 'SystemSettings',   icon: 'psg:system',    perm: 'setting:query' },
+]
+const visibleAdmin = computed(() => ADMIN.filter(f => hasPerm(f.perm)))
+
+// The management group is folded until it is wanted; the choice is kept in
+// this browser. Landing on one of its pages always unfolds it.
+const ADMIN_OPEN_KEY = 'psgAdminNavOpen'
+function showActive() {
+  nextTick(() => sheetRef.value?.querySelector('.folder.active')?.scrollIntoView({ block: 'nearest' }))
+}
+const adminOpen = ref(localStorage.getItem(ADMIN_OPEN_KEY) === '1')
+function toggleAdmin() {
+  adminOpen.value = !adminOpen.value
+  localStorage.setItem(ADMIN_OPEN_KEY, adminOpen.value ? '1' : '0')
+}
+watch(() => route.meta?.name, name => {
+  if (ADMIN.some(f => f.name === name)) adminOpen.value = true
+  // On a short window the column scrolls; keep the open entry in view.
+  showActive()
+})
+if (ADMIN.some(f => f.name === route.meta?.name)) adminOpen.value = true
+
 // Phones: the open sheet follows a leftward swipe and closes past the
 // threshold (a short flick works too).
 const sheetRef = ref(null)
@@ -98,7 +160,8 @@ const sheetDx = ref(0)
 let unbindSheet = null
 
 onMounted(() => {
-  labelStore.load()
+  // The labels sit above the tools, so wait for them before measuring.
+  Promise.resolve(labelStore.load()).finally(showActive)
   if (sheetRef.value) {
     unbindSheet = bindHorizontalDrag(sheetRef.value, {
       enabled: () => isTouchLayout() && uiStore.asideShow,
@@ -127,6 +190,9 @@ function onLabelDeleted(label) {
 
 <style scoped lang="scss">
 .folders-host {
+  /* Mist at the foot of the column: a long list runs down over the ridges
+     and has to stay readable on the darkest of them. */
+  background: linear-gradient(to bottom, transparent 64%, color-mix(in srgb, var(--sky-low) 62%, transparent) 82%);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -139,7 +205,7 @@ function onLabelDeleted(label) {
   gap: 2px;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 12px 16px;
+  padding: 4px 12px 24px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar { display: none; }
@@ -152,51 +218,40 @@ function onLabelDeleted(label) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 34px;
+  height: 32px;
+  flex-shrink: 0;
   padding: 0 10px;
   border: 0;
   border-radius: var(--psg-radius-sm);
   background: transparent;
-  color: var(--psg-text-secondary);
+  color: var(--psg-text);
   font: inherit;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 450;
   text-align: left;
   cursor: pointer;
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
 
   @media (hover: hover) {
-    &:hover:not(.active) { background: var(--psg-surface-muted); color: var(--psg-text); }
+    &:hover:not(.active) { background: var(--on-sky-hover); color: var(--psg-text); }
   }
 
-  /* Margin mark: the proofreader's line beside the open folder. */
-  &::before {
-    content: '';
-    position: absolute;
-    left: -12px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    border-radius: 0 2px 2px 0;
-    background: transparent;
-  }
 
   &.active {
-    background: var(--psg-surface-active);
+    background: var(--on-sky-active);
     color: var(--psg-text);
-    font-weight: 500;
+    font-weight: 600;
 
-    &::before { background: var(--psg-primary); }
-    .folder-icon { color: var(--psg-text); }
+    .folder-icon { color: var(--psg-primary); }
   }
 }
 
 .folder-row {
+  flex-shrink: 0;
   position: relative;
   display: flex;
   flex-direction: column;
 
-  .folder { flex: 1; }
 
   @media (hover: none) { .folder { padding-right: 40px; } }
 
@@ -225,7 +280,7 @@ function onLabelDeleted(label) {
   @media (hover: hover) { &:hover { color: var(--psg-text); } }
 }
 
-.folder-icon { color: var(--psg-text-muted); flex-shrink: 0; }
+.folder-icon { color: var(--psg-text-secondary); flex-shrink: 0; }
 
 .folder-swatch {
   width: 8px;
@@ -244,11 +299,10 @@ function onLabelDeleted(label) {
 }
 
 .folder-count {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 500;
   color: var(--psg-text);
-  font-variant-numeric: tabular-nums;
 
   &--quiet { color: var(--psg-text-muted); font-weight: 400; }
 }
@@ -258,11 +312,65 @@ function onLabelDeleted(label) {
   align-items: center;
   justify-content: space-between;
   height: 24px;
-  margin: 24px 0 4px;
+  flex-shrink: 0;
+  margin: 14px 0 2px;
   padding: 0 4px 0 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
-  color: var(--psg-text-muted);
+  color: var(--psg-text-secondary);
+}
+
+.folders-toggle {
+  border: 0;
+  padding-right: 10px;
+  border-radius: var(--psg-radius-xs);
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+
+  svg { transform: rotate(-90deg); transition: transform var(--psg-dur-fast) var(--psg-ease); }
+  &[aria-expanded="true"] svg { transform: none; }
+  @media (hover: hover) { &:hover { color: var(--psg-text); } }
+}
+
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 60px;
+  padding: 0 22px;
+  color: var(--psg-text);
+  font-size: 16px;
+  font-weight: var(--psg-title-weight);
+  font-stretch: var(--psg-title-stretch);
+  cursor: pointer;
+}
+
+.side-mark { width: 18px; height: 22px; }
+
+.side-compose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 42px;
+  margin: 0 12px 10px;
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: var(--psg-primary);
+  color: var(--psg-on-primary);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--psg-dur-fast) var(--psg-ease), transform var(--psg-dur-fast) var(--psg-ease);
+
+  @media (hover: hover) { &:hover { background: var(--psg-primary-hover); } }
+  &:active { transform: scale(.98); }
 }
 
 .folders-add {
@@ -276,13 +384,16 @@ function onLabelDeleted(label) {
   place-items: center;
   cursor: pointer;
 
-  @media (hover: hover) { &:hover { background: var(--psg-surface-active); color: var(--psg-text); } }
+  @media (hover: hover) { &:hover { background: var(--on-sky-active); color: var(--psg-text); } }
 }
 
 .folders-backdrop { display: none; }
 
 /* ── Phone: slide-in sheet ── */
 @media (max-width: 1024px) {
+  /* The tab bar's floating button and the sheet head cover these. */
+  .side-brand, .side-compose { display: none; }
+
   .folders {
     position: fixed;
     top: 0;
@@ -291,9 +402,8 @@ function onLabelDeleted(label) {
     z-index: 60;
     width: min(84vw, 320px);
     padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
-    background: var(--psg-canvas);
-    border-radius: 0;
-    border-right: 1px solid var(--psg-border);
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 60%, var(--sky-low));
+    border-radius: 0 var(--psg-radius-xl) var(--psg-radius-xl) 0;
     transform: translateX(-105%);
     transition: transform var(--psg-dur-enter) var(--psg-ease);
 
@@ -308,7 +418,7 @@ function onLabelDeleted(label) {
     justify-content: space-between;
     padding: 4px 0 16px 10px;
     font-size: 20px;
-    font-weight: 500;
+    font-weight: var(--psg-title-weight);
   }
 
   .folders-close {

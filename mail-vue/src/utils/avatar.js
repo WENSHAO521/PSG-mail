@@ -28,14 +28,18 @@ export function mailboxColor(email) {
 }
 
 
-// Letter avatars are one neutral step on every surface: the person's name
-// next to it already tells senders apart, and a row of tinted tiles turns
-// the list into confetti. The seed is kept so callers don't change.
-// eslint-disable-next-line no-unused-vars
+// Letter avatars take one of six tints from the panorama (tokens.css
+// --tint-*), picked by address so a sender keeps the same one everywhere.
+const TINTS = 6
+
 export function avatarTint(seed) {
+  const key = String(seed || '').toLowerCase()
+  let h = 0
+  for (let i = 0; i < key.length; i++) h = (Math.imul(31, h) + key.charCodeAt(i)) | 0
+  const n = (Math.abs(h) % TINTS) + 1
   return {
-    background: 'var(--psg-surface-active)',
-    color: 'var(--psg-text-secondary)',
+    background: `var(--tint-${n})`,
+    color: `var(--tint-${n}-ink)`,
   }
 }
 

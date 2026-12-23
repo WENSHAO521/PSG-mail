@@ -167,8 +167,8 @@ function initTinyMCE() {
 }
 
 function initEditor(initialContent = null) {
-  const surface = token('--psg-surface', uiStore.dark ? '#161618' : '#FFFFFF')
-  const ink = token('--psg-text', uiStore.dark ? '#EDEDEF' : '#18181B')
+  const surface = token('--psg-surface', uiStore.dark ? '#182140' : '#FFFFFF')
+  const ink = token('--psg-text', uiStore.dark ? '#EAEEF8' : '#1B2440')
   window.tinymce.init({
     selector: `#${props.editorId}`,
     base_url: tinyBase,
@@ -201,7 +201,7 @@ function initEditor(initialContent = null) {
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;700&family=Open+Sans:wght@400;600&family=Lato:wght@400;700&family=Poppins:wght@400;600&family=Nunito:wght@400;600&family=Montserrat:wght@400;600&family=Source+Sans+3:wght@400;600&family=Raleway:wght@400;600&family=Ubuntu:wght@400;500&family=Merriweather:wght@400;700&family=Playfair+Display:wght@400;600&family=Lora:wght@400;600&family=EB+Garamond:wght@400;500&family=Noto+Serif:wght@400;700&family=Oswald:wght@400;600&family=Roboto+Mono:wght@400;500&family=Source+Code+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap');
       :root {
         --scrollbar-track-color: ${surface};
-        --scrollbar-thumb-color: ${uiStore.dark ? '#3A3A3F' : '#D1D1D6'};
+        --scrollbar-thumb-color: ${uiStore.dark ? '#435080' : '#B7C4DA'};
       }
       /* Oxide pins the placeholder at left: 1px, ignoring the body padding,
          so the hint sat left of where typed text actually starts. Letting it
@@ -210,8 +210,8 @@ function initEditor(initialContent = null) {
       body { padding: 12px 16px !important; font-family: ${DEFAULT_FONT_STACK}; font-size: 15px; line-height: 1.7; color: ${ink}; }
       a { color: ${uiStore.dark ? '#F4B6C6' : '#B04A6A'}; }
       blockquote, .mceNonEditable {
-        color: ${uiStore.dark ? '#D1D1D6' : '#3C3C43'} !important;
-        background: ${uiStore.dark ? '#2A2A2E' : '#F2F2F7'} !important;
+        color: ${uiStore.dark ? '#BAC4DE' : '#434D6C'} !important;
+        background: ${uiStore.dark ? '#2B375E' : '#F1F5FB'} !important;
         border-left: 0 !important;
         border-radius: 14px;
         padding: 10px 14px !important;
@@ -222,10 +222,10 @@ function initEditor(initialContent = null) {
       }
       ${uiStore.dark ? `
         body { background: ${surface} !important; color: ${ink} !important; }
-        hr { border-color: #2E2E33 !important; }
-        code { background-color: #2A2A2E; }
-        figure figcaption { color: #9A9AA0; }
-        .mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before { color: #9A9AA0 !important; }
+        hr { border-color: #29345A !important; }
+        code { background-color: #2B375E; }
+        figure figcaption { color: #95A1C2; }
+        .mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before { color: #95A1C2 !important; }
       ` : ''}
     `,
     font_family_formats: [
@@ -893,7 +893,7 @@ html.dark {
 
 
 /* ══════════════════════════════════════════════════════════
-   Proof toolbar — flat on the surface above a hairline, 34px
+   Toolbar — flat on the surface above a hairline, 34px
    buttons, the line icons (mist-icons.js), quiet chevrons, and the
    accent only for toggles that are on.
    ══════════════════════════════════════════════════════════ */

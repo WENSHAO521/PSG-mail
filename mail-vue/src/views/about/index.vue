@@ -101,8 +101,9 @@ const hasNotes = !!currentNotes()
 
 .hero-product {
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   color: var(--psg-text);
   line-height: 40px;
 }

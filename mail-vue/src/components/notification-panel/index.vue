@@ -55,9 +55,7 @@
 
       <!-- Empty -->
       <div v-else class="notif-empty">
-        <div class="notif-empty-icon" aria-hidden="true">
-          <Icon icon="psg:bell" width="18" height="18"/>
-        </div>
+        <Scene name="snoozed" />
         <p class="notif-empty-text">{{ $t('noNotifications') }}</p>
       </div>
     </div>
@@ -65,6 +63,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { Icon } from '@iconify/vue'
 import { useNotificationStore } from '@/store/notification.js'
 import { useI18n } from 'vue-i18n'
@@ -86,7 +85,7 @@ async function openNotification(item) {
 <style>
 .notif-popper {
   padding: 0 !important;
-  border-radius: var(--psg-radius-sm) !important;
+  border-radius: var(--psg-radius-lg) !important;
   overflow: hidden;
 }
 </style>
@@ -110,12 +109,11 @@ async function openNotification(item) {
     right: 4px;
     background: var(--psg-primary);
     color: var(--psg-on-primary);
-    border: 2px solid var(--psg-canvas);
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 10px;
     font-weight: 500;
     height: 16px;
-    line-height: 12px;
+    line-height: 16px;
     padding: 0 4px;
     min-width: 16px;
   }

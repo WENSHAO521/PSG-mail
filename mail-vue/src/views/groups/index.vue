@@ -64,7 +64,7 @@
         </div>
         <div v-else class="ct-list">
           <div class="ct-row" v-for="c in filteredContacts" :key="c.email">
-            <div class="grp-avatar is-person">{{ ((c.name || c.email)[0] || '#').toUpperCase() }}</div>
+            <div class="grp-avatar is-person" :style="avatarTint(c.email)">{{ ((c.name || c.email)[0] || '#').toUpperCase() }}</div>
             <div class="ct-main">
               <div class="ct-name">
                 {{ c.name || c.email.split('@')[0] }}
@@ -113,9 +113,7 @@
         </header>
 
         <div v-if="!groupList.length" class="workspace-empty">
-          <div class="workspace-empty-icon">
-            <Icon icon="psg:group" width="26" height="26" aria-hidden="true"/>
-          </div>
+          <Scene name="groups" />
           <h3>{{ $t('noGroups') }}</h3>
           <p>{{ $t('groupsEmptyDesc') }}</p>
           <el-button type="primary" class="workspace-empty-action" @click="openAdd">
@@ -125,9 +123,7 @@
         </div>
 
         <div v-else-if="!filteredGroups.length" class="workspace-empty">
-          <div class="workspace-empty-icon">
-            <Icon icon="psg:file-search" width="26" height="26" aria-hidden="true"/>
-          </div>
+          <Scene name="groups" />
           <h3>{{ $t('noMatchingGroups') }}</h3>
           <p>{{ $t('noMatchingGroupsDesc') }}</p>
         </div>
@@ -207,7 +203,7 @@
           <div v-if="!groupForm.contacts.length" class="members-empty">{{ $t('noContacts') }}</div>
           <div class="member-editor" v-else>
             <div class="editor-row" v-for="(c, i) in groupForm.contacts" :key="i">
-              <div class="row-avatar">{{ ((c.name || c.email || String(i + 1))[0] || '#').toUpperCase() }}</div>
+              <div class="row-avatar" :style="avatarTint(c.email)">{{ ((c.name || c.email || String(i + 1))[0] || '#').toUpperCase() }}</div>
               <div class="row-fields">
                 <el-input v-model="c.name" :placeholder="$t('namePlaceholder')" size="small" class="no-border-input"/>
                 <el-input v-model="c.email" :placeholder="$t('emailAccount')" size="small" class="no-border-input mono-input"/>
@@ -230,6 +226,8 @@
 </template>
 
 <script setup>
+import { avatarTint } from '@/utils/avatar.js'
+import Scene from '@/components/scene/index.vue'
 import { reactive, ref, computed, onMounted, defineOptions, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
@@ -539,8 +537,9 @@ function sendToGroup(g) {
 .page-title {
   margin: 0;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
   line-height: 40px;
   color: var(--psg-text);
@@ -554,11 +553,10 @@ function sendToGroup(g) {
 
 .page-stats {
   margin: 8px 0 0;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 400;
   color: var(--psg-text-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .create-btn {
@@ -660,7 +658,7 @@ function sendToGroup(g) {
   flex-shrink: 0;
 }
 
-/* People get the app's neutral round avatar (as in the mail list); a
+/* People get the app's round tinted avatar (as in the mail list); a
    square tile is kept for groups. */
 .grp-avatar.is-person {
   border-radius: 50%;

@@ -5,11 +5,15 @@
     <div v-if="props.explorerTitle" class="explorer-head">
       <div class="explorer-header">
         <h2 class="explorer-title">{{ props.explorerTitle }}</h2>
+        <span class="explorer-count" v-if="searchQuery.trim()">{{ $t('searchResultCount', { count: searchResultCount }) }}</span>
+        <span class="explorer-count" v-else-if="total">{{ $t('emailCount', { total }) }}</span>
       </div>
 
       <MailboxChips v-if="props.showMailboxSwitch" />
 
-      <div class="explorer-search-row">
+      <!-- Filter for the loaded rows, opened from the toolbar: the search box
+           above the sheet already searches every mailbox. -->
+      <div v-if="filterVisible" class="explorer-search-row">
         <!-- All Mail needs backend multi-field search (sender/subject/user/account)
              instead of the plain client-side filter below — it supplies its own
              input here so every folder still shares one header/search-row
@@ -17,14 +21,15 @@
         <slot name="explorer-search">
           <Icon icon="psg:search" width="15" height="15" class="explorer-search-icon" aria-hidden="true" />
           <input
+            ref="filterInputRef"
             v-model="searchQuery"
             class="explorer-search-input"
             :placeholder="props.explorerSearchPlaceholder || $t('searchPlaceholder')"
             :aria-label="props.explorerSearchPlaceholder || $t('searchPlaceholder')"
-            @keydown.esc="searchQuery = ''"
+            @keydown.esc="closeFilter"
           />
-          <button v-if="searchQuery" type="button" class="explorer-search-clear"
-                  :aria-label="$t('clear')" :title="$t('clear')" @click="searchQuery = ''">
+          <button type="button" class="explorer-search-clear"
+                  :aria-label="$t('close')" :title="$t('close')" @click="closeFilter">
             <Icon icon="psg:close-circle" width="14" height="14" aria-hidden="true" />
           </button>
         </slot>
@@ -102,9 +107,15 @@
             <Icon icon="psg:mail" width="19" height="19" />
           </button>
         </el-tooltip>
-        <!-- Count pushed to right edge via margin-left:auto -->
-        <span class="mail-count" v-if="total && !searchQuery.trim()">{{ $t('emailCount', { total }) }}</span>
-        <span class="mail-count" v-if="searchQuery.trim()">{{ $t('searchResultCount', { count: searchResultCount }) }}</span>
+        <button v-if="props.explorerTitle && !$slots['explorer-search']" type="button" class="icon-btn"
+                :class="{ 'is-on': filterVisible }" :aria-pressed="filterVisible"
+                :aria-label="$t('filterList')" :title="$t('filterList')" @click="toggleFilter">
+          <Icon icon="psg:filter" width="17" height="17" />
+        </button>
+        <template v-if="!props.explorerTitle">
+          <span class="mail-count" v-if="total && !searchQuery.trim()">{{ $t('emailCount', { total }) }}</span>
+          <span class="mail-count" v-if="searchQuery.trim()">{{ $t('searchResultCount', { count: searchResultCount }) }}</span>
+        </template>
       </div>
     </div>
 
@@ -148,7 +159,7 @@
             <div v-else class="swipe-bg swipe-bg--archive" :style="{ opacity: swipeArchiveOpacity(item) }">
               <Icon icon="psg:archive" width="18" /><span>{{ $t('archive') }}</span>
             </div>
-            <!-- Proof row: margin mark (unread) · avatar · name/time, subject,
+            <!-- Row: petal (unread) · avatar · name/time, subject,
                  arrived-on chip + preview (the admin All Mail list shows sender → recipient). -->
             <div
               class="mrow"
@@ -171,7 +182,7 @@
               <div class="mrow-lead">
                 <span class="mrow-dot" aria-hidden="true"></span>
               </div>
-              <div class="mrow-avatar">
+              <div class="mrow-avatar" :style="avatarTint(item.sendEmail || item.name)">
                 <span class="mrow-avatar-letter">{{ senderLetter(item) }}</span>
                 <img v-if="senderImg(item)" :src="senderImg(item)" class="mrow-avatar-img" alt=""
                      @error="e => { e.target.style.display = 'none'; markGravatarMiss(item.sendEmail) }" />
@@ -243,28 +254,20 @@
                      :rows="skeletonRows" :showStar="showStar" :accountShow="accountShow"
                      :showStatus="showStatus" :showUserInfo="showUserInfo" :type="type" />
       <div class="empty empty--compact" v-if="loadError && emailList.length === 0 && !loading">
-        <div class="empty-icon" aria-hidden="true">
-          <Icon icon="psg:warning" width="20" height="20" />
-        </div>
+        <Scene name="error" />
         <span class="empty-title">{{ $t('listLoadFailed') }}</span>
         <el-button size="small" @click="refreshList">{{ $t('retry') }}</el-button>
       </div>
       <div class="empty empty--compact" v-if="noLoading && emailList.length === 0 && !loading">
-        <div class="empty-icon" aria-hidden="true">
-          <Icon icon="psg:mail" width="20" height="20" />
-        </div>
+        <Scene :name="props.scene" />
         <span class="empty-title">{{ $t('noMessagesFound') }}</span>
       </div>
       <div class="empty empty--compact" v-if="unreadOnly && !searchQuery.trim() && unreadCount === 0 && emailList.length > 0 && !loading">
-        <div class="empty-icon" aria-hidden="true">
-          <Icon icon="psg:check-circle" width="20" height="20" />
-        </div>
+        <Scene name="inbox" />
         <span class="empty-title">{{ $t('noUnreadMail') }}</span>
       </div>
       <div class="empty empty--compact" v-if="searchQuery.trim() && searchResultCount === 0 && emailList.length > 0 && !loading">
-        <div class="empty-icon" aria-hidden="true">
-          <Icon icon="psg:search" width="20" height="20" />
-        </div>
+        <Scene name="search" />
         <span class="empty-title">{{ $t('noSearchResults') }}</span>
       </div>
     </div>
@@ -336,15 +339,16 @@
 
 <script setup>
 import {Icon} from "@iconify/vue";
+import Scene from "@/components/scene/index.vue"
 import skeletonBlock from "@/components/email-scroll/skeleton/index.vue"
 import MailboxChips from "@/components/mailbox-chips/index.vue"
-import {computed, onActivated, onDeactivated, reactive, ref, watch, nextTick, onMounted, onUnmounted, markRaw, toRaw } from "vue";
+import {computed, useSlots, onActivated, onDeactivated, reactive, ref, watch, nextTick, onMounted, onUnmounted, markRaw, toRaw } from "vue";
 import {useEmailStore} from "@/store/email.js";
 import {useLabelStore} from "@/store/label.js";
 import {useUiStore} from "@/store/ui.js";
 import {useSettingStore} from "@/store/setting.js";
 import {sleep} from "@/utils/time-utils.js"
-import { avatarLetter, mailboxColor, storedAvatar, gravatarCandidate, markGravatarMiss } from '@/utils/avatar.js'
+import { avatarLetter, avatarTint, mailboxColor, storedAvatar, gravatarCandidate, markGravatarMiss } from '@/utils/avatar.js'
 import { useAvatarCacheStore } from '@/store/avatar-cache.js'
 import {fromNow} from "@/utils/day.js";
 import dayjs from "dayjs";
@@ -398,6 +402,8 @@ const props = defineProps({
   explorerSubtitle: { type: String, default: '' },
   explorerSearchPlaceholder: { type: String, default: '' },
   showSort: { type: Boolean, default: false },
+  // Which illustration an empty folder shows (components/scene).
+  scene: { type: String, default: 'inbox' },
 })
 
 const emit = defineEmits(['jump', 'refresh-before', 'delete-draft', 'right-search', 'sort', 'account-scope'])
@@ -433,6 +439,20 @@ const dropdownCloseLock = ref(false);
 const dropdownShow = ref(false);
 const rightClickEmail = ref({});
 const searchQuery = ref('');
+const slots = useSlots()
+const filterOpen = ref(false)
+const filterInputRef = ref(null)
+// All Mail puts its own multi-field search in this row, so it is always open.
+const filterVisible = computed(() => !!slots['explorer-search'] || filterOpen.value || !!searchQuery.value)
+function toggleFilter() {
+  if (filterVisible.value) { closeFilter(); return }
+  filterOpen.value = true
+  nextTick(() => filterInputRef.value?.focus())
+}
+function closeFilter() {
+  searchQuery.value = ''
+  filterOpen.value = false
+}
 const unreadOnly = ref(false);
 const searchInputRef = ref(null);
 const checkedEmailCount = ref(0);
@@ -1090,15 +1110,26 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 }
 
 .explorer-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   min-width: 0;
-  padding: 20px 20px 0;
+  padding: 18px 20px 0;
+}
+
+.explorer-count {
+  color: var(--psg-text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .explorer-title {
   margin: 0;
   font-family: var(--psg-font-display);
-  font-size: 26px;
-  font-weight: 400;
+  font-stretch: var(--psg-title-stretch);
+  font-size: 24px;
+  font-weight: var(--psg-title-weight);
   line-height: 32px;
   color: var(--psg-text);
 }
@@ -1116,15 +1147,15 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   height: 36px;
   margin: 12px 20px 0;
   padding: 0 10px;
-  background: var(--psg-surface);
+  background: var(--psg-surface-muted);
   border: 0;
-  border-radius: var(--psg-radius-sm);
-  box-shadow: inset 0 0 0 1px var(--psg-border);
+  border-radius: var(--psg-radius-full);
   transition: box-shadow var(--psg-dur-fast) var(--psg-ease);
 
   /* Inset ring: an outer one is painted over by the toolbar row below. */
   &:focus-within {
-    box-shadow: inset 0 0 0 1px var(--psg-primary), inset 0 0 0 3px var(--psg-primary-muted);
+    background: var(--psg-surface);
+    box-shadow: inset 0 0 0 2px var(--psg-primary);
   }
 }
 
@@ -1164,11 +1195,10 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 
 /* ── Toolbar ──────────────────────────────────────────────── */
 .mail-toolbar {
-  height: 48px;
+  height: 46px;
   display: flex;
   align-items: center;
-  padding: 0 12px 0 16px;
-  border-bottom: 1px solid var(--psg-border);
+  padding: 0 12px 0 20px;
   background: var(--psg-surface);
   flex-shrink: 0;
 
@@ -1186,12 +1216,11 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   .mail-count {
     margin-left: auto;
     flex-shrink: 0;
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 400;
     color: var(--psg-text-muted);
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
     padding: 0 4px 0 12px;
   }
 }
@@ -1258,28 +1287,23 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   }
 }
 
-/* ── ALL / UNREAD segmented filter ────────────────────────── */
+/* ── All / Unread: plain words, the chosen one filled ─────── */
 .filter-chips {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  margin: 0 4px;
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface-muted);
+  margin: 0 6px;
   flex-shrink: 0;
 }
 
-/* Segmented filter: the chosen side is a raised white step. */
 .filter-chip {
-  height: 24px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   font-family: var(--psg-font-sans);
   color: var(--psg-text-muted);
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
@@ -1290,10 +1314,9 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   }
 
   &.active {
-    background: var(--psg-surface);
+    background: var(--psg-surface-active);
     color: var(--psg-text);
-    font-weight: 500;
-    box-shadow: var(--psg-shadow-xs);
+    font-weight: 600;
   }
 }
 
@@ -1340,9 +1363,11 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
   flex-shrink: 0;
 
+  &.is-on { background: var(--psg-surface-active); color: var(--psg-text); }
+
   @media (hover: hover) {
     &:hover {
-      background: var(--psg-surface-muted);
+      background: var(--psg-surface-active);
       color: var(--psg-text);
     }
 
@@ -1435,7 +1460,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 
     &--compact {
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
       min-height: 168px;
       height: auto;
       padding: 42px 24px;
@@ -1443,19 +1468,9 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
       text-align: center;
     }
 
-    .empty-icon {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      color: var(--psg-text-muted);
-      background: var(--psg-surface-muted);
-      border: 1px solid var(--psg-border);
-      border-radius: var(--psg-radius-xs);
-    }
 
     .empty-title {
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.4;
       color: var(--psg-text-secondary);
     }
@@ -1554,7 +1569,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--psg-canvas);
+  background: var(--psg-surface-muted);
   color: var(--psg-text-muted);
   will-change: height;
 }
@@ -1595,23 +1610,23 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 }
 
 /* ══════════════════════════════════════════════════════════
-   Mail row (.mrow) — Proof. Three lines in a fixed 76px row (the
-   virtual list needs a constant height): name + time, subject,
-   arrived-on chip + preview. Rows run edge to edge on hairlines.
-   Unread mail carries the margin mark — a 2px accent rule at the left
-   edge — plus weight; read mail never fades.
+   Mail row (.mrow). Three lines in a fixed 76px row (the virtual list
+   needs a constant height): name + time, subject, arrived-on chip +
+   preview. Rows are parted by space, not rules. Unread mail has a petal
+   from the cherry tree beside the sender, plus weight; read mail never
+   fades below the secondary ink.
    ══════════════════════════════════════════════════════════ */
 :deep(.mrow) {
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  height: 76px;
+  height: 74px;
   box-sizing: border-box;
-  margin: 0;
-  padding: 12px 16px 12px 20px;
+  margin: 1px 8px;
+  padding: 7px 12px 7px 14px;
   background: var(--psg-surface);
-  border-bottom: 1px solid var(--psg-border);
+  border-radius: var(--psg-radius-md);
   cursor: pointer;
   transition: background-color var(--psg-dur-fast) var(--psg-ease);
 
@@ -1636,15 +1651,14 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
     position: absolute;
     left: 0;
     top: 12px;
-    bottom: 12px;
-    width: 2px;
   }
 
+  /* The petal: two opposite corners rounded away. */
   .mrow-dot {
     display: block;
-    width: 2px;
-    height: 100%;
-    border-radius: 0 2px 2px 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 100% 0;
     background: transparent;
   }
 
@@ -1654,8 +1668,8 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
      checked, or while in (mobile long-press) selection mode. */
   .mrow-avatar {
     position: relative;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     margin-top: 2px;
     flex-shrink: 0;
     border-radius: 50%;
@@ -1733,9 +1747,8 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 
   .mrow-time {
     flex-shrink: 0;
-    font-family: var(--psg-font-mono);
-    font-size: 12px;
     font-variant-numeric: tabular-nums;
+    font-size: 12px;
     color: var(--psg-text-muted);
     white-space: nowrap;
   }
@@ -1767,7 +1780,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 
     .code-tag {
       flex-shrink: 0;
-      font-family: var(--psg-font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 12px;
       color: var(--psg-text);
       border: 1px solid var(--psg-border);
@@ -1803,7 +1816,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 400;
     line-height: 16px;
@@ -1816,7 +1829,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 400;
     line-height: 16px;
@@ -1837,7 +1850,7 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
   }
 
   &.is-unread {
-    .mrow-name { color: var(--psg-text); font-weight: 600; }
+    .mrow-name { color: var(--psg-text); font-weight: 650; }
     .mrow-subject { color: var(--psg-text); font-weight: 500; }
     .mrow-time { color: var(--psg-text); }
   }

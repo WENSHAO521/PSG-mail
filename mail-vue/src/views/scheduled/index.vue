@@ -43,9 +43,7 @@
       </header>
 
       <div v-if="!list.length" class="workspace-empty">
-        <div class="workspace-empty-icon">
-          <Icon icon="psg:clock" width="26" height="26" aria-hidden="true" />
-        </div>
+        <Scene name="scheduled" />
         <h3>{{ $t('scheduledEmpty') }}</h3>
         <p>{{ $t('scheduledEmptyDesc') }}</p>
       </div>
@@ -89,6 +87,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { ref, computed, onMounted, defineOptions } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'

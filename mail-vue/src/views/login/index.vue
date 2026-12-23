@@ -3,8 +3,9 @@
     <!-- Optional admin-configured background image -->
     <div v-if="background" class="custom-bg" :style="background"></div>
 
-    <!-- ── Left: the brand sheet — headline, then a proof of the inbox rising
-         from the bottom edge. Sample rows only (not real mail). ── -->
+    <Panorama v-if="!background" />
+
+    <!-- ── Left: headline on the sky, the panorama below it ── -->
     <div class="brand-panel">
       <div class="brand-top">
         <BrandLogo class="brand-mark" />
@@ -14,20 +15,6 @@
       <div class="brand-editorial">
         <h1 class="brand-wordmark">{{ $t('loginHeroTitle') }}</h1>
         <p class="brand-caption">{{ $t('brandPanelLine') }}</p>
-      </div>
-
-      <div class="brand-preview" aria-hidden="true">
-        <div class="bp-head">
-          <span class="bp-title">{{ $t('inbox') }}</span>
-          <span class="bp-count">2 / 5</span>
-        </div>
-        <div v-for="row in previewRows" :key="row.subject" class="bp-row" :class="{ 'bp-row--unread': row.unread, 'bp-row--open': row.open }">
-          <span class="bp-avatar">{{ row.name[0] }}</span>
-          <span class="bp-text">
-            <span class="bp-line"><b>{{ row.name }}</b><em>{{ row.time }}</em></span>
-            <span class="bp-subject">{{ row.subject }}</span>
-          </span>
-        </div>
       </div>
     </div>
 
@@ -306,14 +293,7 @@
 <script setup>
 import { loadTurnstile } from '@/utils/turnstile-script.js'
 import BrandLogo from "@/components/brand-logo/index.vue"
-// Decorative sample rows for the sign-in brand sheet (not real mail).
-const previewRows = [
-  { name: 'Editorial Office', time: '09:41', subject: 'Manuscript PSG-2026-118 accepted', unread: true, open: true },
-  { name: 'Peer Review', time: '08:15', subject: 'Reviewer report received for PSG-2026-104', unread: true },
-  { name: 'Author Services', time: 'Mon', subject: 'Proofs ready for your approval' },
-  { name: 'Production', time: 'Mon', subject: 'Vol. 12, Issue 2 sent to the printer' },
-  { name: 'Board Secretary', time: 'Fri', subject: 'Agenda for the editorial board, 3 Dec' },
-]
+import Panorama from "@/components/panorama/index.vue";
 import router from "@/router";
 import {computed, nextTick, reactive, ref} from "vue";
 import {changePassword, login, register} from "@/request/login.js";
@@ -941,7 +921,7 @@ function submitRegister() {
 <style lang="scss" scoped>
 /* ═══════════════════════════════════════════════════════════
    PSG Institutional Mail — Sign in
-   Swiss/editorial, monochrome. Supports Light and Dark via
+   The panorama fills the page; the form is a sheet in front of it. Supports Light and Dark via
    --psg-* tokens — no fixed-light lock.
    ═══════════════════════════════════════════════════════════ */
 
@@ -961,7 +941,18 @@ function submitRegister() {
   z-index: 0;
 }
 
-/* ── Left: the brand sheet ─────────────────────────────────────── */
+/* The landscape ends just under the sheet's edge, so the tree at its right
+   end is in view: beside the form on desktop, above it on phones. */
+.panorama {
+  right: calc(min(560px, 44vw) - 24px);
+
+  @media (max-width: 980px) {
+    right: 0;
+    bottom: calc(76vh - 24px);
+  }
+}
+
+/* ── Left: the brand column ─────────────────────────────────────── */
 .brand-panel {
   position: relative;
   z-index: 1;
@@ -969,10 +960,7 @@ function submitRegister() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 32px 56px 0;
-  background: var(--psg-canvas);
-  border-right: 1px solid var(--psg-border);
-  overflow: hidden;
+  padding: 32px 64px 0;
 
   @media (max-width: 980px) { display: none; }
 }
@@ -988,116 +976,27 @@ function submitRegister() {
 
 .brand-name { font-size: 16px; font-weight: 600; color: var(--psg-text); }
 
-.brand-editorial { margin-top: clamp(48px, 12vh, 128px); max-width: 560px; }
+.brand-editorial { margin-top: clamp(40px, 11vh, 120px); max-width: 620px; }
 
 .brand-wordmark {
   margin: 0;
   font-family: var(--psg-font-display);
-  font-size: clamp(40px, 4.2vw, 60px);
-  font-weight: 400;
+  font-stretch: var(--psg-title-stretch);
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.02em;
-  line-height: 1.05;
+  line-height: 1.12;
   color: var(--psg-text);
   text-wrap: balance;
 }
 
 .brand-caption {
   margin: 20px 0 0;
-  max-width: 28rem;
+  max-width: 36rem;
+  text-wrap: balance;
   font-size: 17px;
   line-height: 28px;
   color: var(--psg-text-secondary);
-}
-
-/* The proof: a slice of the real inbox, cropped by the bottom edge. */
-.brand-preview {
-  margin-top: auto;
-  transform: translateY(24px);
-  width: min(560px, 100%);
-  max-height: 46vh;
-  overflow: hidden;
-  border: 1px solid var(--psg-border);
-  border-bottom: 0;
-  border-radius: var(--psg-radius-lg) var(--psg-radius-lg) 0 0;
-  background: var(--psg-surface);
-  box-shadow: var(--psg-shadow-md);
-}
-
-.bp-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 16px 20px 12px;
-  border-bottom: 1px solid var(--psg-border);
-}
-
-.bp-title { font-family: var(--psg-font-display); font-size: 22px; color: var(--psg-text); }
-.bp-count { font-family: var(--psg-font-mono); font-size: 12px; color: var(--psg-text-muted); }
-
-.bp-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--psg-border);
-}
-
-.bp-row--open { background: var(--psg-surface-active); }
-
-.bp-avatar {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--psg-surface-active);
-  color: var(--psg-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.bp-row--open .bp-avatar { background: var(--psg-surface); }
-
-.bp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
-
-.bp-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 20px;
-
-  b { font-weight: 400; color: var(--psg-text-secondary); }
-  em { font-style: normal; font-family: var(--psg-font-mono); font-size: 12px; color: var(--psg-text-muted); }
-}
-
-.bp-subject {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--psg-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Margin mark on unread mail, as in the app. */
-.bp-row--unread {
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 12px;
-    bottom: 12px;
-    width: 2px;
-    border-radius: 0 2px 2px 0;
-    background: var(--psg-primary);
-  }
-
-  .bp-line b { font-weight: 600; color: var(--psg-text); }
-  .bp-line em { color: var(--psg-text); }
-  .bp-subject { color: var(--psg-text); font-weight: 500; }
 }
 
 /* ── Right auth column ──────────────────────────────────────── */
@@ -1110,9 +1009,22 @@ function submitRegister() {
   justify-content: center;
   padding: 48px;
   background: var(--psg-surface);
+  border-radius: var(--psg-radius-xl) 0 0 var(--psg-radius-xl);
+  box-shadow: var(--psg-shadow-lg);
+  overflow-y: auto;
 
-  @media (max-width: 980px) { flex: 1 1 auto; padding: 32px; }
-  @media (max-width: 767px) { padding: 24px 20px; }
+  /* No side panel: the sheet rises from the bottom edge and leaves a band
+     of the landscape above it. */
+  @media (max-width: 980px) {
+    flex: 1 1 auto;
+    align-items: flex-start;
+    align-self: flex-end;
+    max-height: calc(100% - 120px);
+    height: calc(100% - 24vh);
+    padding: 40px 32px;
+    border-radius: var(--psg-radius-xl) var(--psg-radius-xl) 0 0;
+  }
+  @media (max-width: 767px) { padding: 28px 22px; }
 }
 
 .container {
@@ -1157,9 +1069,10 @@ function submitRegister() {
 
 .form-title {
   font-family: var(--psg-font-display);
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 40px;
+  font-stretch: var(--psg-title-stretch);
+  font-weight: var(--psg-title-weight);
+  font-size: 27px;
+  line-height: 36px;
   letter-spacing: -.01em;
   color: var(--psg-text);
 }
@@ -1213,7 +1126,7 @@ function submitRegister() {
   background: var(--psg-surface-muted) !important;
   padding: 0 12px !important;
   height: 40px;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px !important;
   font-weight: 400 !important;
   white-space: nowrap;
@@ -1248,7 +1161,7 @@ function submitRegister() {
 
 /* ── Buttons ────────────────────────────────────────────────── */
 .btn {
-  height: 40px;
+  height: 42px;
   width: 100%;
   border-radius: var(--psg-radius-sm);
   font-weight: 500;
@@ -1285,7 +1198,16 @@ function submitRegister() {
 
 /* ── Has custom background: drop the panel, float the card ───── */
 #login-box.has-bg .brand-panel { display: none; }
-#login-box.has-bg .form-wrapper { flex: 1 1 auto; background: transparent; }
+#login-box.has-bg .form-wrapper {
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  height: auto;
+  max-height: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
 #login-box.has-bg .container {
   max-width: 420px;
   padding: 40px 36px 28px;

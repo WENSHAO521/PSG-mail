@@ -45,8 +45,8 @@ onMounted(() => setTimeout(showWhatsNewIfUpdated, 1200))
 <style lang="scss" scoped>
 .wn-head { display: flex; align-items: center; gap: 12px; }
 .wn-logo { width: 20px; height: 24px; color: var(--psg-text); }
-.wn-title { font-family: var(--psg-font-display); font-size: 22px; font-weight: 400; color: var(--psg-text); line-height: 28px; }
-.wn-sub { margin-top: 2px; font-family: var(--psg-font-mono); font-size: 12px; color: var(--psg-text-muted); }
+.wn-title { font-family: var(--psg-font-display); font-stretch: var(--psg-title-stretch); font-size: 22px; font-weight: var(--psg-title-weight); color: var(--psg-text); line-height: 28px; }
+.wn-sub { margin-top: 2px; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--psg-text-muted); }
 
 /* A short changelog: rows on hairlines, not tiles. */
 .wn-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }

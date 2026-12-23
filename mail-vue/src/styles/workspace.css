@@ -1,7 +1,7 @@
-/* Proof shell for the workspace pages: templates, groups, rules and
+/* Shell for the workspace pages: templates, groups, rules and
    scheduled mail. Page-specific content stays local to each view, while the
    outer rhythm and interactive surfaces remain identical. The page title is
-   set in the display serif; everything else is the interface face. */
+   set wide (--psg-title-*). */
 
 .workspace-page {
   width: min(1120px, 100%);
@@ -43,10 +43,11 @@
   margin: 0 0 4px;
   color: var(--psg-text);
   font-family: var(--psg-font-display);
-  font-size: 32px;
-  font-weight: 400;
+  font-stretch: var(--psg-title-stretch);
+  font-size: 28px;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
-  line-height: 40px;
+  line-height: 36px;
 }
 
 .workspace-hero p {
@@ -209,27 +210,15 @@
   flex-direction: column;
   padding: 56px 24px 64px;
   text-align: center;
-  background: var(--psg-surface);
-  border: 1px dashed var(--psg-border-strong);
-  border-radius: var(--psg-radius-lg);
 }
 
-.workspace-empty-icon {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 16px;
-  place-items: center;
-  color: var(--psg-text-muted);
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-sm);
-}
+.workspace-empty .scene { margin-bottom: 20px; }
 
 .workspace-empty h3 {
   margin: 0 0 4px;
   color: var(--psg-text);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .workspace-empty p {

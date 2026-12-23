@@ -289,20 +289,20 @@ const sendSeries = ref([])
 const headerDate = computed(() => locale.value === 'en' ? dayjs().format('MMM D, YYYY') : dayjs().format('YYYY年M月D日'))
 
 const topic = computed(() => ({
-  // Proof palette, mirrored from tokens.css (echarts draws on canvas and
+  // Panorama palette, mirrored from tokens.css (echarts draws on canvas and
   // cannot resolve CSS var()). Charts sit on the white --psg-surface sheet.
-  color: uiStore.dark ? '#EDEDEF' : '#18181B',
-  background: uiStore.dark ? '#161618' : '#FFFFFF',
-  borderColor: uiStore.dark ? '#262629' : '#E6E6E9',
-  scaleLineColor: uiStore.dark ? '#262629' : '#EDEDF0',
-  crossColor: uiStore.dark ? '#3A3A3F' : '#CFCFD4',
-  axisColor: uiStore.dark ? '#8A8A91' : '#6B6B72',
-  splitLineColor: uiStore.dark ? '#262629' : '#EDEDF0',
+  color: uiStore.dark ? '#EAEEF8' : '#1B2440',
+  background: uiStore.dark ? '#182140' : '#FFFFFF',
+  borderColor: uiStore.dark ? '#29345A' : '#DDE5F0',
+  scaleLineColor: uiStore.dark ? '#29345A' : '#E8EEF6',
+  crossColor: uiStore.dark ? '#435080' : '#B7C4DA',
+  axisColor: uiStore.dark ? '#95A1C2' : '#5A6483',
+  splitLineColor: uiStore.dark ? '#29345A' : '#E8EEF6',
   accentGreen: uiStore.dark ? '#F4B6C6' : '#B04A6A',
   accentGreenRgb: uiStore.dark ? '244, 182, 198' : '176, 74, 106',
   // Secondary series — a neutral step, so the accent stays the one colour
-  accentSecondary: uiStore.dark ? '#4A4A50' : '#CFCFD4',
-  monoFont: "'JetBrains Mono', ui-monospace, monospace",
+  accentSecondary: uiStore.dark ? '#5F72A8' : '#86A0C6',
+  dataFont: "'Archivo Variable', 'Noto Sans SC', sans-serif",
 }))
 
 let leaveWidth = 0
@@ -620,7 +620,7 @@ function createIncreaseLine() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11,
         formatter: function (value, index) {
           if (index === 0) {
@@ -637,7 +637,7 @@ function createIncreaseLine() {
       type: 'value',
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11,
         margin: 8,
       },
@@ -763,7 +763,7 @@ function createEmailColumnChart() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11
       }
     },
@@ -785,7 +785,7 @@ function createEmailColumnChart() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11
       },
       type: 'value',
@@ -860,8 +860,9 @@ function createEmailColumnChart() {
 .page-title {
   margin: 0;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
   line-height: 40px;
   color: var(--psg-text);
@@ -897,7 +898,7 @@ function createEmailColumnChart() {
   background: transparent;
   height: 28px;
   padding: 0 12px;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 400;
   color: var(--psg-text-muted);
@@ -999,7 +1000,7 @@ function createEmailColumnChart() {
   }
 
   .stat-delta {
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 500;
 
@@ -1018,10 +1019,9 @@ function createEmailColumnChart() {
   .stat-breakdown {
     display: flex;
     gap: 12px;
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     color: var(--psg-text-muted);
-    font-variant-numeric: tabular-nums;
   }
 
   .bd-normal { color: var(--psg-text-secondary); }
@@ -1117,7 +1117,7 @@ function createEmailColumnChart() {
 .source-rank {
   width: 16px;
   flex-shrink: 0;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
 }
@@ -1143,11 +1143,10 @@ function createEmailColumnChart() {
 }
 
 .source-pct {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
   flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .source-bar-track {
@@ -1167,10 +1166,9 @@ function createEmailColumnChart() {
   flex-shrink: 0;
   min-width: 32px;
   text-align: right;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Today's sending: one figure against the seven-day average ── */
@@ -1196,9 +1194,10 @@ function createEmailColumnChart() {
 .ring-value {
   :deep(.el-statistic__number) {
     font-size: 48px !important;
-    font-weight: 400 !important;
+    font-weight: var(--psg-title-weight) !important;
     line-height: 52px !important;
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     color: var(--psg-text) !important;
     font-variant-numeric: tabular-nums;
   }
@@ -1294,7 +1293,7 @@ function createEmailColumnChart() {
 }
 
 .insight-delta {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 400;
   color: var(--psg-text-muted);

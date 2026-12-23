@@ -1,6 +1,6 @@
 <template>
   <div class="empty-state">
-    <div class="empty-icon"><Icon :icon="icon" width="26" height="26"/></div>
+    <Scene name="search" />
     <h3 class="empty-title">{{ title }}</h3>
     <p v-if="description" class="empty-desc">{{ description }}</p>
     <div v-if="$slots.default || ctaText" class="empty-cta">
@@ -15,6 +15,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { Icon } from '@iconify/vue'
 
 defineProps({

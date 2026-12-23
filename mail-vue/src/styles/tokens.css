@@ -1,35 +1,35 @@
 /*
- * PSG Mail — Design Tokens ("Proof", 2026-11 redesign)
+ * PSG Mail — Design Tokens ("Panorama", 2026-12 redesign)
  * Single source of truth for the Light / Dark palette.
  * No other stylesheet may define a raw color value — reference these
  * custom properties instead. Component styles live in their own
  * .vue <style scoped> blocks and consume these tokens.
  *
- * Proof: an editorial office. Neutral graphite surfaces laid edge to edge
- * and split by hairlines, ink-dark text, and the deep 桜 accent used
- * sparingly — the primary action, the selection, and the proofreader's
- * margin mark on unread mail. Variable names are kept from the previous
- * system so every component re-themes through them.
+ * Panorama: Panorama Scholarly Group, taken literally. The app is a sheet of
+ * paper lying in front of one wide landscape (components/panorama). Neutrals
+ * carry the blue of distant hills, the 桜 accent is the tree standing on
+ * them, and page titles use the wide cut of the interface face. Variable
+ * names are kept so every component re-themes through them.
  */
 
 :root {
   color-scheme: light;
 
   /* Ground + surfaces */
-  --psg-canvas: #F7F7F8;          /* chrome: top bar, folder column */
+  --psg-canvas: #EEF3FA;          /* chrome: top bar, folder column */
   --psg-surface: #FFFFFF;         /* cards, panels, dialogs */
-  --psg-surface-muted: #F1F1F3;   /* wells, inputs, hover */
-  --psg-surface-active: #E8E8EB;  /* pressed / selected well */
+  --psg-surface-muted: #F1F5FB;   /* wells, inputs, hover */
+  --psg-surface-active: #E1EAF6;  /* pressed / selected well */
   --psg-menu-active-bg: var(--psg-surface);
   --psg-menu-active-text: var(--psg-text);
 
-  --psg-border: #E6E6E9;          /* hairline, ~8% ink on white */
-  --psg-border-strong: #CFCFD4;
+  --psg-border: #DDE5F0;          /* hairline, ~8% ink on white */
+  --psg-border-strong: #B7C4DA;
 
   /* Ink */
-  --psg-text: #18181B;
-  --psg-text-secondary: #4A4A50;
-  --psg-text-muted: #6B6B72;      /* >= 4.5:1 on white and on the canvas */
+  --psg-text: #1B2440;
+  --psg-text-secondary: #434D6C;
+  --psg-text-muted: #5A6483;      /* >= 4.5:1 on white and on the canvas */
 
   /* Accent — deep 桜. #B04A6A is ~5.2:1 under white text. */
   --psg-primary: #B04A6A;
@@ -90,18 +90,18 @@
      against a dark surface — no-op in light, inverted in dark. */
   --psg-logo-invert: none;
 
-  /* Proof corners: tags 6, controls and rows 8, cards 12, overlays 14. */
+  /* Corners: tags 6, controls and rows 10, cards 16, sheets 20. */
   --psg-radius-xs: 6px;
-  --psg-radius-sm: 8px;
-  --psg-radius-md: 10px;
-  --psg-radius-lg: 12px;
-  --psg-radius-xl: 14px;
+  --psg-radius-sm: 10px;
+  --psg-radius-md: 12px;
+  --psg-radius-lg: 16px;
+  --psg-radius-xl: 20px;
   --psg-radius-full: 999px;
 
-  --psg-shadow-xs: 0 1px 2px rgba(0, 0, 0, .05);
-  --psg-shadow-sm: 0 1px 3px rgba(0, 0, 0, .06);
-  --psg-shadow-md: 0 8px 24px rgba(0, 0, 0, .08);
-  --psg-shadow-lg: 0 16px 48px rgba(0, 0, 0, .14);
+  --psg-shadow-xs: 0 1px 2px rgba(38, 54, 98, .10);
+  --psg-shadow-sm: 0 1px 4px rgba(38, 54, 98, .10);
+  --psg-shadow-md: 0 10px 28px rgba(38, 54, 98, .16);
+  --psg-shadow-lg: 0 20px 56px rgba(38, 54, 98, .24);
 
   /* One easing curve, three durations. */
   --psg-ease: cubic-bezier(.22, 1, .36, 1);
@@ -109,17 +109,53 @@
   --psg-dur-menu: 180ms;
   --psg-dur-enter: 320ms;
 
-  --psg-font-sans: 'DM Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --psg-font-sans: 'Archivo Variable', 'Noto Sans SC', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   --psg-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-  /* Display serif — page titles and the subject of an open mail only. */
-  --psg-font-display: 'Newsreader', 'Noto Serif SC', 'Songti SC', 'SimSun', Georgia, serif;
+  /* Page titles: the interface face, set wide (see --psg-title-*). */
+  --psg-font-display: var(--psg-font-sans);
+
+  --psg-title-stretch: 122%;
+  --psg-title-weight: 640;
+
+  /* ── The panorama. Day; dawn and dusk below, night in dark. ── */
+  --sky-top: #CFE0F4;
+  --sky-mid: #E3EDF8;
+  --sky-low: #F3F6FA;
+  --ridge-1: #C9D7EA;
+  --ridge-2: #AEC1DD;
+  --ridge-3: #86A0C6;
+  --ridge-4: #6483AE;
+  --orb: #FFF3CF;
+  --orb-top: 14%;
+  --bark: #5B4657;
+  --blossom-1: #FCE3EA;
+  --blossom-2: #F3B9CA;
+  --blossom-3: #DD8BA5;
+  --paper: #FFFFFF;
+  /* Selected / hovered rows that sit straight on the sky. */
+  --on-sky-hover: rgba(255, 255, 255, .5);
+  --on-sky-active: rgba(255, 255, 255, .88);
+
+  /* Letter avatars: hill, blossom, meadow, dusk, sun, water. */
+  --tint-1: #D7E3F5;
+  --tint-1-ink: #2F4F82;
+  --tint-2: #F8DDE5;
+  --tint-2-ink: #8A3552;
+  --tint-3: #DCEBDD;
+  --tint-3-ink: #33603F;
+  --tint-4: #E3DFF3;
+  --tint-4-ink: #54468A;
+  --tint-5: #F8E8C8;
+  --tint-5-ink: #74510F;
+  --tint-6: #D3ECEC;
+  --tint-6-ink: #1F5F63;
 
   /* Framework-neutral aliases. */
   --bg-primary: var(--psg-canvas);
   --bg-secondary: var(--psg-surface);
   --bg-tertiary: var(--psg-surface-muted);
   --bg-elevated: var(--psg-surface);
-  --bg-overlay: rgba(24, 24, 27, .28);
+  --bg-overlay: rgba(27, 36, 64, .36);
   --text-primary: var(--psg-text);
   --text-secondary: var(--psg-text-secondary);
   --text-muted: var(--psg-text-muted);
@@ -142,20 +178,44 @@
   --shadow-md: var(--psg-shadow-md);
 }
 
+:root[data-sky="dawn"] {
+  --sky-top: #CEDCF1;
+  --sky-mid: #E9E6F1;
+  --sky-low: #FBE7E4;
+  --ridge-1: #D6D3E6;
+  --ridge-2: #B9BFDC;
+  --ridge-3: #929FC7;
+  --ridge-4: #6F82B0;
+  --orb: #FFDDBE;
+  --orb-top: 44%;
+}
+
+:root[data-sky="dusk"] {
+  --sky-top: #C5CCE8;
+  --sky-mid: #DDD5E9;
+  --sky-low: #F7D9D9;
+  --ridge-1: #C9C3DF;
+  --ridge-2: #ABABD1;
+  --ridge-3: #8389B9;
+  --ridge-4: #636DA0;
+  --orb: #FFD2B0;
+  --orb-top: 50%;
+}
+
 html.dark {
   color-scheme: dark;
 
-  --psg-canvas: #0F0F10;
-  --psg-surface: #161618;
-  --psg-surface-muted: #1F1F22;
-  --psg-surface-active: #2A2A2E;
+  --psg-canvas: #111831;
+  --psg-surface: #182140;
+  --psg-surface-muted: #202A4C;
+  --psg-surface-active: #2B375E;
 
-  --psg-border: #262629;
-  --psg-border-strong: #3A3A3F;
+  --psg-border: #29345A;
+  --psg-border-strong: #435080;
 
-  --psg-text: #EDEDEF;
-  --psg-text-secondary: #B4B4BA;
-  --psg-text-muted: #8A8A91;
+  --psg-text: #EAEEF8;
+  --psg-text-secondary: #BAC4DE;
+  --psg-text-muted: #95A1C2;
 
   /* Sakura pink on dark; ink on top of it, not white. */
   --psg-primary: #F4B6C6;
@@ -210,10 +270,43 @@ html.dark {
 
   --psg-html-shadow-bg: var(--psg-surface);
   --psg-logo-invert: invert(1);
-  --bg-overlay: rgba(0, 0, 0, .6);
+  --bg-overlay: rgba(6, 9, 22, .64);
 
-  --psg-shadow-xs: 0 0 0 1px rgba(255, 255, 255, .04);
-  --psg-shadow-sm: 0 0 0 1px rgba(255, 255, 255, .05);
-  --psg-shadow-md: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 32px rgba(0, 0, 0, .5);
-  --psg-shadow-lg: 0 0 0 1px rgba(255, 255, 255, .06), 0 24px 64px rgba(0, 0, 0, .6);
+  --psg-shadow-xs: 0 1px 2px rgba(4, 7, 18, .4);
+  --psg-shadow-sm: 0 1px 4px rgba(4, 7, 18, .4);
+  --psg-shadow-md: 0 0 0 1px rgba(186, 196, 222, .10), 0 12px 32px rgba(4, 7, 18, .5);
+  --psg-shadow-lg: 0 0 0 1px rgba(186, 196, 222, .10), 0 24px 64px rgba(4, 7, 18, .6);
+  --tint-1: #2B416C;
+  --tint-1-ink: #BFD4F5;
+  --tint-2: #53304A;
+  --tint-2-ink: #F6C3D1;
+  --tint-3: #254A45;
+  --tint-3-ink: #B5DEC0;
+  --tint-4: #3E3868;
+  --tint-4-ink: #D2C8F2;
+  --tint-5: #4D4236;
+  --tint-5-ink: #F0D8A2;
+  --tint-6: #1F4B5C;
+  --tint-6-ink: #AEE0E4;
+}
+
+/* Night. Written with [data-sky] too so it outranks dawn and dusk. */
+html.dark,
+html.dark[data-sky] {
+  --sky-top: #0D1329;
+  --sky-mid: #161F40;
+  --sky-low: #2A3059;
+  --ridge-1: #28325A;
+  --ridge-2: #212A4E;
+  --ridge-3: #1A2242;
+  --ridge-4: #131A35;
+  --orb: #F6EBD0;
+  --orb-top: 14%;
+  --bark: #0D1228;
+  --blossom-1: #F4B6C6;
+  --blossom-2: #C98399;
+  --blossom-3: #94607A;
+  --paper: #D5DCEE;
+  --on-sky-hover: rgba(186, 196, 222, .10);
+  --on-sky-active: rgba(186, 196, 222, .18);
 }

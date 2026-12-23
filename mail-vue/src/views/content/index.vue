@@ -1,7 +1,7 @@
 <template>
-  <!-- Empty state: no email selected — matches vfasky's empty detail panel -->
-  <div v-if="!email" class="detail-empty surface-card">
-    <Icon icon="psg:mail" width="40" height="40" class="empty-icon"/>
+  <!-- No mail open: nothing but a line of text, so the panorama behind the
+       app shows through here (layout/index.vue). -->
+  <div v-if="!email" class="detail-empty">
     <span class="empty-text">{{ $t('selectEmailHint') }}</span>
   </div>
 
@@ -981,24 +981,16 @@ function handleDelete() {
 /* ── Empty state ─────────────────────────────────────────── */
 .detail-empty {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 12px;
   height: 100%;
-  background: var(--psg-surface);
-  /* Sits a little above centre so it reads as "waiting", not "empty". */
-  padding-bottom: 12%;
+  padding: 22vh 24px 0;
   box-sizing: border-box;
 
-  .empty-icon { color: var(--psg-text-muted); opacity: 0.6; }
-
   .empty-text {
-    font-size: 14px;
-    font-family: var(--psg-font-sans);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--psg-text-muted);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--psg-text-secondary);
   }
 }
 
@@ -1018,7 +1010,6 @@ function handleDelete() {
   justify-content: space-between;
   padding: 0 16px;
   background: var(--psg-surface);
-  border-bottom: 1px solid var(--psg-border);
   flex-shrink: 0;
 }
 
@@ -1072,7 +1063,6 @@ function handleDelete() {
 }
 
 .page-counter {
-  font-family: var(--psg-font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
@@ -1099,22 +1089,22 @@ function handleDelete() {
 }
 
 /* ── Subject ─────────────────────────────────────────────── */
-/* Set like the title of a proof: the display serif, regular weight. */
 .email-title {
-  max-width: 34em;
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 38px;
+  max-width: 30em;
+  font-size: 26px;
+  font-weight: var(--psg-title-weight);
+  line-height: 34px;
   letter-spacing: -.01em;
   color: var(--psg-text);
   margin: 0 0 16px;
   text-wrap: balance;
   word-break: break-word;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
 
   @media (max-width: 767px) {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 21px;
+    line-height: 28px;
     margin-bottom: 12px;
   }
 }
@@ -1194,14 +1184,11 @@ function handleDelete() {
 }
 
 /* ── Meta card ────────────────────────────────────────────── */
-/* The folio: who, to whom, when — over a hairline, like a proof's slug. */
 .meta-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--psg-border);
+  margin-bottom: 28px;
 
   @media (max-width: 767px) {
     gap: 10px;
@@ -1210,8 +1197,8 @@ function handleDelete() {
 }
 
 .meta-avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1245,8 +1232,8 @@ function handleDelete() {
 }
 
 .meta-sender-name {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--psg-text);
   overflow: hidden;
   white-space: nowrap;
@@ -1256,7 +1243,6 @@ function handleDelete() {
 }
 
 .meta-date {
-  font-family: var(--psg-font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
@@ -1272,7 +1258,7 @@ function handleDelete() {
   cursor: help;
 }
 .meta-sender-email {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
   min-width: 0;
@@ -1362,7 +1348,7 @@ function handleDelete() {
 @media (hover: hover) { .thread-row:hover { background: var(--psg-surface-muted); } }
 .thread-from { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thread-snippet { color: var(--psg-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.thread-time { color: var(--psg-text-muted); font-family: var(--psg-font-mono); font-size: 12px; white-space: nowrap; }
+.thread-time { color: var(--psg-text-muted); font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
 @media (max-width: 640px) {
   .thread-row { grid-template-columns: 1fr auto; }
   .thread-snippet { grid-column: 1 / -1; grid-row: 2; }
@@ -1384,7 +1370,7 @@ function handleDelete() {
 }
 .att-count {
   font-size: 12px; color: var(--psg-text-muted);
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .att-list { display: flex; flex-direction: column; gap: 4px; }
 
@@ -1401,7 +1387,7 @@ function handleDelete() {
 
   .att-icon-file { flex-shrink: 0; color: var(--psg-text-muted); }
   .att-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--psg-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .att-size { flex-shrink: 0; font-family: var(--psg-font-mono); font-size: 12px; color: var(--psg-text-muted); font-variant-numeric: tabular-nums; }
+  .att-size { flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--psg-text-muted); }
   .att-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 }
 
@@ -1412,9 +1398,8 @@ function handleDelete() {
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px 20px 16px;
   box-sizing: border-box;
-  border-top: 1px solid var(--psg-border);
   background: var(--psg-surface);
 
   /* Phones get the fixed action bar instead (.mobile-reader-actions). */
@@ -1427,12 +1412,11 @@ function handleDelete() {
   gap: 8px;
   flex: 1;
   min-width: 0;
-  height: 36px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 16px;
   border: 0;
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface);
-  box-shadow: inset 0 0 0 1px var(--psg-border);
+  border-radius: var(--psg-radius-full);
+  background: var(--psg-surface-muted);
   color: var(--psg-text-muted);
   font: inherit;
   font-size: 14px;
@@ -1443,7 +1427,7 @@ function handleDelete() {
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   @media (hover: hover) {
-    &:hover { box-shadow: inset 0 0 0 1px var(--psg-border-strong); color: var(--psg-text-secondary); }
+    &:hover { background: var(--psg-surface-active); color: var(--psg-text); }
   }
 }
 
@@ -1457,10 +1441,10 @@ function handleDelete() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-secondary);
   font: inherit;

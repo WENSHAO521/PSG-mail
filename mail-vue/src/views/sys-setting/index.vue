@@ -2317,25 +2317,13 @@ function editSetting(settingForm, refreshStatus = true) {
     color: var(--psg-text);
   }
 
-  /* Margin mark beside the open section. */
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    border-radius: 0 2px 2px 0;
-    background: transparent;
-  }
 
   &.active {
     background: var(--psg-surface-active);
     color: var(--psg-text);
     font-weight: 500;
 
-    &::before { background: var(--psg-primary); }
-    .settings-nav-icon { color: var(--psg-text); }
+    .settings-nav-icon { color: var(--psg-primary); }
   }
 
   @media (max-width: 820px) {
@@ -2361,8 +2349,9 @@ function editSetting(settingForm, refreshStatus = true) {
     margin: 0 0 4px;
     color: var(--psg-text);
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     font-size: 32px;
-    font-weight: 400;
+    font-weight: var(--psg-title-weight);
     letter-spacing: -.01em;
     line-height: 40px;
     @media (max-width: 640px) { font-size: 26px; line-height: 32px; }

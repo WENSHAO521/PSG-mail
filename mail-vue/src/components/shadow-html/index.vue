@@ -180,7 +180,7 @@ function updateContent() {
         all: initial;
         width: 100%;
         height: 100%;
-        font-family: 'DM Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont,
+        font-family: 'Archivo Variable', 'Noto Sans SC', -apple-system, BlinkMacSystemFont,
                     'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
         font-size: 14px;
         line-height: 1.5;
@@ -345,7 +345,7 @@ watch(() => uiStore.dark, () => {
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  font-family: 'DM Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: 'Archivo Variable', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
 .content-html {

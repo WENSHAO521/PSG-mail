@@ -1,5 +1,5 @@
 <template>
-  <emailScroll ref="scroll"
+  <emailScroll scene="draft" ref="scroll"
                :allow-star="false"
                :getEmailList="getEmailList"
                :emailDelete="emailDelete"

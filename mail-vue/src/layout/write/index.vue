@@ -3474,7 +3474,7 @@ function close() {
 }
 
 /* ══════════════════════════════════════════════════════════
-   Proof compose — a sheet over a light dim. Header, From, To and
+   Compose — a sheet over a light dim. Header, From, To and
    Subject are full-width rows split by hairlines, like the head of a
    letter; the editor sits below; actions share one footer with the
    accent Send at the end. Minimised it docks bottom-right as a bar.
