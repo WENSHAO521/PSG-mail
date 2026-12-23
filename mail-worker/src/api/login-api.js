@@ -4,8 +4,12 @@ import result from '../model/result';
 import userContext from '../security/user-context';
 
 app.post('/login', async (c) => {
-	const token = await loginService.login(c, await c.req.json());
-	return c.json(result.ok({ token: token }));
+	return c.json(result.ok(await loginService.login(c, await c.req.json())));
+});
+
+// Second step: the ticket from the first one plus a code.
+app.post('/login/twoFactor', async (c) => {
+	return c.json(result.ok(await loginService.loginTwoFactor(c, await c.req.json())));
 });
 
 app.post('/login/changePassword', async (c) => {

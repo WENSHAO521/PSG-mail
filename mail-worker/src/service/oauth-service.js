@@ -25,9 +25,9 @@ const oauthService = {
 		userRow = await userService.selectByEmail(c, email);
 
 		orm(c).update(oauth).set({ userId: userRow.userId }).where(eq(oauth.oauthUserId, oauthUserId)).run();
-		const jwtToken = await loginService.login(c, { email, password: null }, true);
+		const login = await loginService.login(c, { email, password: null }, true);
 
-		return { userInfo: oauthRow, token: jwtToken}
+		return { userInfo: oauthRow, ...login }
 	},
 
 	async linuxDoLogin(c, params) {
@@ -81,8 +81,8 @@ const oauthService = {
 			return { userInfo: oauthRow, token: null }
 		}
 
-		const JwtToken = await loginService.login(c, { email: userRow.email, password: null }, true);
-		return { userInfo: oauthRow, token: JwtToken }
+		const login = await loginService.login(c, { email: userRow.email, password: null }, true);
+		return { userInfo: oauthRow, ...login }
 	},
 
 	async saveUser(c, userInfo) {

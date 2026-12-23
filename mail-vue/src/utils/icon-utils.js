@@ -1,66 +1,21 @@
 import {getExtName} from "@/utils/file-utils.js";
 
+// The colors people already know these files by, toned to the palette. Each
+// reads on both the light and the dark sheet.
+const FILE_ICONS = [
+    { icon: 'psg:file-pdf',    color: '#D0453F', ext: ['pdf'] },
+    { icon: 'psg:file-doc',    color: '#3F74D1', ext: ['doc', 'docx'] },
+    { icon: 'psg:file-sheet',  color: '#2E8B62', ext: ['xls', 'csv', 'xlsx'] },
+    { icon: 'psg:file-slides', color: '#CF6A35', ext: ['ppt', 'pptx', 'pps', 'potx', 'pot'] },
+    { icon: 'psg:file-image',  color: '#B65C93', ext: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'jfif'] },
+    { icon: 'psg:file-video',  color: '#7A6BD0', ext: ['mp4', 'avi', 'mkv', 'mov', 'wmv', 'flv'] },
+    { icon: 'psg:file-audio',  color: '#C2527A', ext: ['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'] },
+    { icon: 'psg:file-zip',    color: '#A67B1E', ext: ['zip', 'rar', '7z', 'tar', 'tgz'] },
+]
+const OTHER_FILE = { icon: 'psg:file', color: '#6F7C94' }
+
 export function getIconByName(filename) {
     const extName = getExtName(filename)
-    if (['zip', 'rar', '7z', 'tar', 'tgz'].includes(extName)) return {
-        icon: 'mdi:zip-box',
-        width: '24px',
-        height: '24px',
-        color: '#FBBD08',
-    };
-    if (['png', 'jpg', 'jpeg','gif','webp','jfif'].includes(extName)) return {
-        icon: 'fluent-color:image-24',
-        width: '24px',
-        height: '24px',
-        color: ''
-    };
-    if (['mp4', 'avi', 'mkv', 'mov', 'wmv', 'flv'].includes(extName)) return {
-        icon: 'fluent:video-clip-20-filled',
-        width: '24px',
-        height: '24px',
-        color: '#658bff'
-    };
-    if (['txt','md','ini','conf'].includes(extName)) return {
-        icon: 'fluent-color:document-48',
-        width: '24px',
-        height: '24px',
-        color: ''
-    };
-    if (['doc', 'docx'].includes(extName)) return {
-        icon: 'vscode-icons:file-type-word',
-        width: '23px',
-        height: '23px',
-        color: ''
-    };
-    if (['xls', 'csv', 'xlsx'].includes(extName)) return {
-        icon: 'vscode-icons:file-type-excel',
-        width: '23px',
-        height: '23px',
-        color: ''
-    };
-    if (['mp3', 'wav', 'aac', 'ogg', 'flac', 'm4a'].includes(extName)) return {
-        icon: 'lineicons:apple-music',
-        width: '24px',
-        height: '24px',
-        color: '#e91e63'
-    };
-    if (['ppt', 'pptx', 'pps', 'potx', 'pot'].includes(extName)) return {
-        icon: 'vscode-icons:file-type-powerpoint',
-        width: '24px',
-        height: '24px',
-        color: ''
-    };
-    if (extName === 'pdf') return {
-        icon: 'material-icon-theme:pdf',
-        width: '24px',
-        height: '24px',
-        color: ''
-    };
-    return {
-        icon: "psg:paperclip",
-        width: '24px',
-        height: '24px',
-        color: '#1CBBF0'
-    };
-
+    const { icon, color } = FILE_ICONS.find(item => item.ext.includes(extName)) || OTHER_FILE
+    return { icon, color, width: '24px', height: '24px' }
 }

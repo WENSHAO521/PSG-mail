@@ -44,7 +44,7 @@
           <el-dropdown-item divided disabled>
             <div class="tb-menu-heading">{{ $t('language') }}</div>
           </el-dropdown-item>
-          <el-dropdown-item v-for="option in languageOptions" :key="option.value"
+          <el-dropdown-item v-for="option in LANGUAGES" :key="option.value"
                             @click="changeLanguage(option.value)">
             <div class="tb-menu-item" role="menuitemradio" :aria-checked="activeLanguage === option.value">
               <!-- Icon-width spacer: the language names line up with the
@@ -85,6 +85,7 @@ const THEME_OPTIONS = [
   { mode: 'dark', labelKey: 'themeDark' },
   { mode: 'system', labelKey: 'themeSystem' },
 ]
+import { LANGUAGES, browserLang } from '@/i18n/index.js'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import router from '@/router/index.js'
@@ -122,11 +123,7 @@ function onSlash(e) {
 onMounted(() => window.addEventListener('keydown', onSlash))
 onUnmounted(() => window.removeEventListener('keydown', onSlash))
 
-const languageOptions = [
-  { value: 'zh', label: '中文' },
-  { value: 'en', label: 'English' },
-]
-const activeLanguage = computed(() => settingStore.lang || (navigator.language?.startsWith('zh') ? 'zh' : 'en'))
+const activeLanguage = computed(() => settingStore.lang || browserLang())
 function changeLanguage(lang) {
   if (lang === activeLanguage.value) return
   let setting = {}

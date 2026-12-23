@@ -91,6 +91,7 @@
               <el-dropdown-item @click="openDetails(props.row)">{{ $t('details') }}</el-dropdown-item>
               <el-dropdown-item @click="openSetName(props.row)">{{ $t('setUsername') }}</el-dropdown-item>
               <el-dropdown-item @click="openSetPwd(props.row)">{{ $t('chgPwd') }}</el-dropdown-item>
+              <el-dropdown-item @click="resetTwoFactor(props.row)">{{ $t('twoFactorReset') }}</el-dropdown-item>
               <el-dropdown-item @click="openSetType(props.row)">{{ $t('perm') }}</el-dropdown-item>
               <el-dropdown-item @click="openAccountList(props.row.userId)">{{ $t('account') }}</el-dropdown-item>
               <template v-if="props.row.type !== 0">
@@ -131,6 +132,7 @@
             <el-dropdown-item @click="openDetails(row)">{{ $t('details') }}</el-dropdown-item>
             <el-dropdown-item @click="openSetName(row)">{{ $t('setUsername') }}</el-dropdown-item>
             <el-dropdown-item @click="openSetPwd(row)">{{ $t('chgPwd') }}</el-dropdown-item>
+            <el-dropdown-item @click="resetTwoFactor(row)">{{ $t('twoFactorReset') }}</el-dropdown-item>
             <el-dropdown-item @click="openSetType(row)">{{ $t('perm') }}</el-dropdown-item>
             <el-dropdown-item @click="openAccountList(row.userId)">{{ $t('account') }}</el-dropdown-item>
             <template v-if="row.type !== 0">
@@ -420,6 +422,7 @@ import {
   userList,
   userDelete,
   userSetPwd,
+  userResetTwoFactor,
   userSetStatus,
   userSetType,
   userAdd,
@@ -955,6 +958,16 @@ function openSetType(user) {
 function openSetPwd(user) {
   userForm.userId = user.userId
   setPwdShow.value = true
+}
+
+function resetTwoFactor(user) {
+  ElMessageBox.confirm(t('twoFactorResetConfirm', { email: user.email }), {
+    confirmButtonText: t('confirm'),
+    cancelButtonText: t('cancel'),
+    type: 'warning',
+  }).then(() => userResetTwoFactor(user.userId).then(() => {
+    ElMessage({ message: t('twoFactorResetDone'), type: 'success', plain: true })
+  })).catch(() => {})
 }
 
 function openSetName(user) {

@@ -1,12 +1,13 @@
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
+import 'dayjs/locale/zh-tw'
 import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
 import {useSettingStore} from "@/store/setting.js";
 const settingStore = useSettingStore();
 dayjs.extend(utc)
 dayjs.extend(timezone)
-dayjs.locale(settingStore.lang === 'en' ? 'en' : 'zh-cn')
+dayjs.locale({ en: 'en', 'zh-Hant': 'zh-tw' }[settingStore.lang] || 'zh-cn')
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function fromNow(date) {
@@ -35,11 +36,11 @@ export function fromNow(date) {
 
 
     } else {
-
+        const hant = settingStore.lang === 'zh-Hant'
         if (isToday) {
-            if (diffSeconds < 60) return `几秒前`;
-            if (diffMinutes < 60) return `${diffMinutes}分钟前`;
-            if (diffHours >= 1 && diffHours < 2) return '1小时前';
+            if (diffSeconds < 60) return hant ? '剛剛' : `几秒前`;
+            if (diffMinutes < 60) return `${diffMinutes}${hant ? '分鐘' : '分钟'}前`;
+            if (diffHours >= 1 && diffHours < 2) return hant ? '1小時前' : '1小时前';
             return d.format('HH:mm');
         }
         else if (now.subtract(1, 'day').isSame(d, 'day')) {

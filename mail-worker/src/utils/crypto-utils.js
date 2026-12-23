@@ -15,6 +15,9 @@ function parseHash(storedHash) {
 
 const saltHashUtils = {
 
+	// Matches no password; costs as much to check as a real one.
+	NO_ACCOUNT_HASH: `${PBKDF2_PREFIX}$${PBKDF2_ITERATIONS}$-`,
+
 	generateSalt(length = 16) {
 		const array = new Uint8Array(length);
 		crypto.getRandomValues(array);

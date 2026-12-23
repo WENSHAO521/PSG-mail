@@ -14,6 +14,8 @@ import scheduledEmailService from './service/scheduled-email-service';
 import { safeObjectResponse } from './utils/safe-object-response';
 import { REALTIME_PATH, handleRealtimeUpgrade } from './realtime/realtime';
 import forwardingService from './service/forwarding-service';
+import followupService from './service/followup-service';
+import mailExtraService from './service/mail-extra-service';
 import backupService from './service/backup-service';
 import { bump, flushMetrics, purgeOldMetrics } from './service/ops-metrics';
 // Durable Object classes must be exported by name from the Worker's main
@@ -64,12 +66,14 @@ async function runScheduled(c, env) {
 		// Fallback. Only outcomes worth looking at are recorded (never "ran, nothing due"),
 		// so monitoring adds no D1 writes to idle minutes.
 		const started = Date.now();
-		const [sched, fwd, snooze] = await Promise.allSettled([
+		const [sched, fwd, snooze, followup] = await Promise.allSettled([
 			scheduledEmailService.processDue({ env }),
 			forwardingService.processDue({ env }),
 			emailService.processDueSnoozes({ env }),
+			followupService.processDue({ env }),
 		]);
 		if (snooze.status === 'rejected') { bump('cron.minute.snooze_error'); console.error('minute cron snooze failed', snooze.reason?.message); }
+		if (followup.status === 'rejected') { bump('cron.minute.followup_error'); console.error('minute cron follow-up failed', followup.reason?.message); }
 		if (sched.status === 'rejected') { bump('cron.minute.scheduled_error'); console.error('minute cron scheduled-mail failed', sched.reason?.message); }
 		if (fwd.status === 'rejected') { bump('cron.minute.forwarding_error'); console.error('minute cron forwarding failed', fwd.reason?.message); }
 		const processed = sched.status === 'fulfilled' ? Number(sched.value?.processed || 0) : 0;
@@ -93,6 +97,7 @@ async function runScheduled(c, env) {
 		['completeReceiveAll', () => emailService.completeReceiveAll({ env })],
 		['purgeExpiredTrash', () => emailService.purgeExpiredTrash({ env })],
 		['autoClean', () => emailService.autoClean({ env })],
+		['purgeMailExtras', () => mailExtraService.purge({ env })],
 		['clearNoBindOathUser', () => oauthService.clearNoBindOathUser({ env })],
 		['refreshEchartsCache', () => analysisService.refreshEchartsCache({ env })],
 		['purgeOpsMetrics', () => purgeOldMetrics(env)],

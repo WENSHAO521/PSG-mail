@@ -120,6 +120,7 @@ const scheduledEmailService = {
 			subject: params.subject,
 			separate: !!params.separate,
 			requestReceipt: !!params.requestReceipt,
+			followUpDays: Number(params.followUpDays) || 0,
 			// Referenced attachments (forwarded, or kept with a draft) are loaded
 			// now: the draft they came from is deleted once this is scheduled.
 			// D1 rows top out at 2 MB, so the bytes go to object storage and

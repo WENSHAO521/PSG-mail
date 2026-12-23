@@ -47,8 +47,8 @@ function getSnoozeList(emailId, size) {
 }
 
 // "Back to inbox" ends the snooze now.
-function unsnoozeAction(emailId) {
-  emailUnsnooze([emailId]).then(() => scroll.value.deleteEmail([emailId]))
+function unsnoozeAction(emailIds) {
+  emailUnsnooze(emailIds).then(() => scroll.value.deleteEmail(emailIds))
     .catch(() => ElMessage({ message: t('operationFailMsg'), type: 'error', plain: true }))
 }
 </script>

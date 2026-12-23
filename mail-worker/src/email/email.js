@@ -12,13 +12,18 @@ import userService from '../service/user-service';
 import spamService from '../service/spam-service';
 import trackerService from '../service/tracker-service';
 import { readRaw } from '../utils/inbound-mail';
-import { afterReceive } from './after-receive';
+import { afterReceive, withoutGlobalForwarding } from './after-receive';
+import mailGroupService from '../service/mail-group-service';
+import mailExtraService, { extractExtras } from '../service/mail-extra-service';
 
-export async function email(message, env, ctx) {
+// groupCopy: this is another member's copy of a group mail, so the site-wide
+// Telegram / email / webhook forwarding (once per mail) is left out.
+export async function email(message, env, ctx, { groupCopy = false } = {}) {
 
 	try {
 
-		const setting = await settingService.query({ env });
+		const siteSetting = await settingService.query({ env });
+		const setting = groupCopy ? withoutGlobalForwarding(siteSetting) : siteSetting;
 		const {
 			receive,
 			r2Domain,
@@ -35,7 +40,8 @@ export async function email(message, env, ctx) {
 			return;
 		}
 
-		const email = await PostalMime.parse(await readRaw(message.raw));
+		const raw = await readRaw(message.raw);
+		const email = await PostalMime.parse(raw);
 
 		// A message without a parsable From header still has an envelope sender.
 		if (!email.from?.address) {
@@ -57,6 +63,28 @@ export async function email(message, env, ctx) {
 			const baseEmail = emailUtils.getBaseEmail(message.to);
 			if (baseEmail && baseEmail !== message.to) {
 				account = await accountService.selectByEmailIncludeDel({ env: env }, baseEmail);
+			}
+		}
+
+		if (!account) {
+			const [group] = await mailGroupService.byAddresses({ env }, [message.to]);
+			if (group) {
+				const members = await groupMembers({ env }, group, email, setting);
+				if (!members) {
+					message.setReject('You are not allowed to write to this group.');
+					return;
+				}
+				if (!members.length) return;
+				const [first, ...others] = members;
+				const copies = await Promise.allSettled(others.map(to =>
+					mailGroupService.hub(env, to).deliverMail({ from: message.from, to, raw })));
+				copies.filter(copy => copy.status === 'rejected').forEach(copy => console.error('group copy failed', copy.reason));
+				// The first member's copy takes the normal path below. One member's
+				// limits must not bounce the mail for the whole group.
+				const original = message;
+				message = { from: original.from, to: first, setReject: () => {}, forward: address => original.forward(address) };
+				account = await accountService.selectByEmailIncludeDel({ env }, first);
+				if (!account) return;
 			}
 		}
 
@@ -148,8 +176,9 @@ export async function email(message, env, ctx) {
 		const cidAttachments = [];
 
 		for (let item of email.attachments) {
-			let attachment = { ...item };
-			attachment.key = constant.ATTACHMENT_PREFIX + await fileUtils.getBuffHash(attachment.content) + fileUtils.getExtFileName(item.filename);
+			// A part may come without a name (Google's calendar part does).
+			let attachment = { ...item, filename: item.filename || (/calendar/i.test(item.mimeType) ? 'invite.ics' : 'attachment') };
+			attachment.key = constant.ATTACHMENT_PREFIX + await fileUtils.getBuffHash(attachment.content) + fileUtils.getExtFileName(attachment.filename);
 			attachment.size = item.content.length ?? item.content.byteLength;
 			attachments.push(attachment);
 			if (attachment.contentId) {
@@ -173,6 +202,10 @@ export async function email(message, env, ctx) {
 			});
 		} catch (e) {
 			console.error('save sender failed', e);
+		}
+
+		if (account) {
+			await mailExtraService.save({ env }, emailRow.emailId, extractExtras(email));
 		}
 
 		attachments.forEach(attachment => {
@@ -209,6 +242,24 @@ export async function email(message, env, ctx) {
 		console.error('邮件接收异常: ', e);
 		throw e
 	}
+}
+
+// Who gets a group mail, or null when its sender may not write to the group.
+// Mail written on this site was already put into the members' mailboxes; when
+// it also went outside, the provider's copy comes back here and is absorbed.
+async function groupMembers(c, group, email, setting) {
+	const sender = email.from.address;
+	const members = mailGroupService.recipients(group, sender);
+	if (mailGroupService.canWrite(group, sender, { onSite: false })) return members;
+	if ((setting.domainList || []).includes('@' + emailUtils.getDomain(sender))) {
+		let returned = false;
+		for (const member of members) {
+			const row = await accountService.selectByEmailIncludeDel(c, member);
+			if (row && await emailService.consumeOnSiteCopy(c, row.accountId, sender, email.subject, email.messageId)) returned = true;
+		}
+		if (returned) return [];
+	}
+	return null;
 }
 
 export function isPrimaryAccount(userRow, account) {

@@ -40,7 +40,7 @@
 
         <div v-if="loading" class="ai-msg assistant">
           <div class="ai-msg-bubble ai-thinking">
-            <Icon icon="svg-spinners:3-dots-fade" width="18" height="18"/>
+            <Icon icon="psg:loading" width="18" height="18"/>
             {{ $t('aiAssistantThinking') }}
           </div>
         </div>

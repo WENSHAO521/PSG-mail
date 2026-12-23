@@ -4,7 +4,7 @@
   "author": "Panorama Scholarly Group <admin@panorama-sg.com>",
   "homepage": "https://panorama-sg.com",
   "private": true,
-  "version": "3.4.0",
+  "version": "3.5.0",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "electron:dev": "cross-env NODE_ENV=development node electron/launcher.cjs",
     "generate:icons": "node scripts/generate-psg-app-icons.cjs",
+    "i18n:hant": "node scripts/build-zh-hant.mjs",
     "build:android": "vite build --mode android && node scripts/generate-psg-app-icons.cjs",
     "android:sync": "npm run build:android && npx cap sync android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug",
@@ -51,6 +52,7 @@
     "path": "^0.12.7",
     "pinia": "^3.0.2",
     "pinia-plugin-persistedstate": "^4.2.0",
+    "qrcode-generator": "^2.0.4",
     "vue": "^3.5.13",
     "vue-i18n": "^11.4.14",
     "vue-router": "^4.5.0"
@@ -63,6 +65,7 @@
     "electron": "^43.8.1",
     "electron-builder": "^26.15.3",
     "less": "^4.2.2",
+    "opencc-js": "^1.4.2",
     "sass": "^1.82.0",
     "terser": "^5.39.0",
     "unplugin-auto-import": "^19.3.0",

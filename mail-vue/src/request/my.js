@@ -61,3 +61,23 @@ export function getAvatarsByEmails(emails) {
 export function updateTranslatePref(provider, key) {
     return http.put('/my/translate', key === undefined ? { provider } : { provider, key })
 }
+
+export function twoFactorStatus() {
+    return http.get('/my/twoFactor')
+}
+
+export function twoFactorSetup() {
+    return http.post('/my/twoFactor/setup')
+}
+
+export function twoFactorEnable(code) {
+    return http.post('/my/twoFactor/enable', { code })
+}
+
+export function twoFactorDisable(code) {
+    return http.post('/my/twoFactor/disable', { code })
+}
+
+export function twoFactorBackupCodes(code) {
+    return http.post('/my/twoFactor/backupCodes', { code })
+}

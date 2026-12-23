@@ -19,3 +19,7 @@ export function ruleDelete(id) {
 export function ruleImport(rules) {
     return http.post('/rule/import', { rules })
 }
+
+export function ruleBlock(address) {
+    return http.post('/rule/block', { address })
+}

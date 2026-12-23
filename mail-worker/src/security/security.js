@@ -63,6 +63,7 @@ const requirePerms = [
 	'/setting/alibaba/testNotification',
 	'/user/delete',
 	'/user/setPwd',
+	'/user/resetTwoFactor',
 	'/user/setStatus',
 	'/user/setType',
 	'/user/list',
@@ -76,7 +77,10 @@ const requirePerms = [
 	'/regKey/list',
 	'/regKey/delete',
 	'/regKey/clearNotUse',
-	'/regKey/history'
+	'/regKey/history',
+	'/mailGroup/list',
+	'/mailGroup/save',
+	'/mailGroup/delete'
 ];
 
 const premKey = {
@@ -90,10 +94,10 @@ const premKey = {
 	'role:set': ['/role/set','/role/setDefault'],
 	'role:query': ['/role/list', '/role/tree'],
 	'role:delete': ['/role/delete'],
-	'user:query': ['/user/list','/user/allAccount'],
-	'user:add': ['/user/add'],
+	'user:query': ['/user/list','/user/allAccount','/mailGroup/list'],
+	'user:add': ['/user/add','/mailGroup/save','/mailGroup/delete'],
 	'user:reset-send': ['/user/resetSendCount'],
-	'user:set-pwd': ['/user/setPwd'],
+	'user:set-pwd': ['/user/setPwd', '/user/resetTwoFactor'],
 	'user:set-status': ['/user/setStatus', '/user/restore'],
 	'user:set-type': ['/user/setType'],
 	'user:delete': ['/user/delete','/user/deleteAccount'],

@@ -16,6 +16,10 @@ export const useUiStore = defineStore('ui', {
     state: () => ({
         asideShow: window.innerWidth > 1024,
         asideCollapsed: false,
+        // One row per conversation in the mail lists.
+        groupThreads: true,
+        // Show a translation under each original paragraph instead of in its place.
+        bilingual: false,
         commandPaletteShow: false,
         accountShow: false,
         aiAssistantShow: false,
@@ -95,6 +99,6 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['dark', 'themeMode', 'asideCollapsed'],
+        pick: ['dark', 'themeMode', 'asideCollapsed', 'groupThreads', 'bilingual'],
     },
 })

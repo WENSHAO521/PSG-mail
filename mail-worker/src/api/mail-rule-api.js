@@ -11,6 +11,11 @@ app.post('/rule/add', async (c) => {
 	return c.json(result.ok(await mailRuleService.create(c, userContext.getUserId(c), await c.req.json())));
 });
 
+app.post('/rule/block', async (c) => {
+	const { address } = await c.req.json();
+	return c.json(result.ok(await mailRuleService.block(c, userContext.getUserId(c), address)));
+});
+
 app.put('/rule/update', async (c) => {
 	return c.json(result.ok(await mailRuleService.update(c, userContext.getUserId(c), await c.req.json())));
 });

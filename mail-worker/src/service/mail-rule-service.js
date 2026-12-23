@@ -1,13 +1,15 @@
 import BizError from '../error/biz-error';
 import { t } from '../i18n/i18n';
 import { emailConst } from '../const/entity-const';
+import verifyUtils from '../utils/verify-utils';
 
 // Per-user incoming-mail rules (the "Subject keywords" page). They run in the
 // worker's email() handler right after a message is stored, so they apply
 // whether or not any client is open and follow the user across devices.
 // Table: psg_mail_rule (migrations/0021_mail_rule.sql).
 
-export const CONDITION_TYPES = ['subject', 'sender', 'all'];
+// 'address' is the exact sender address (what "Block sender" creates).
+export const CONDITION_TYPES = ['subject', 'sender', 'address', 'all'];
 export const ACTIONS = ['star', 'archive', 'markRead', 'label', 'spam', 'trash'];
 const MAX_RULES = 100;
 const MAX_TEXT = 200;
@@ -50,6 +52,7 @@ export function ruleMatches(rule, mail) {
 	const value = String(rule.conditionValue || '').toLowerCase();
 	if (!value) return false;
 	if (rule.conditionType === 'subject') return String(mail.subject || '').toLowerCase().includes(value);
+	if (rule.conditionType === 'address') return String(mail.sendEmail || '').trim().toLowerCase() === value;
 	if (rule.conditionType === 'sender') {
 		return String(mail.sendEmail || '').toLowerCase().includes(value)
 			|| String(mail.name || '').toLowerCase().includes(value);
@@ -103,6 +106,23 @@ const mailRuleService = {
 		await c.env.db
 			.prepare('DELETE FROM psg_mail_rule WHERE rule_id = ? AND user_id = ?')
 			.bind(Number(id), userId).run();
+	},
+
+	// Blocking a sender is an ordinary rule (exact address → Spam), so it can
+	// be seen and undone on the rules page too.
+	async blockedRuleId(c, userId, address) {
+		const value = String(address || '').trim().toLowerCase();
+		const rule = (await this.list(c, userId)).find(r => r.enabled && r.conditionType === 'address'
+			&& r.action === 'spam' && r.conditionValue.toLowerCase() === value);
+		return rule?.id ?? null;
+	},
+
+	async block(c, userId, address) {
+		const value = String(address || '').trim().toLowerCase();
+		if (!verifyUtils.isEmail(value)) throw new BizError(t('ruleInvalid'), 400);
+		const existing = await this.blockedRuleId(c, userId, value);
+		if (existing) return { id: existing };
+		return this.create(c, userId, { name: value, conditionType: 'address', conditionValue: value, action: 'spam' });
 	},
 
 	// One-time move of rules a browser still holds in localStorage. Only runs

@@ -6,6 +6,8 @@ import attService from '../service/att-service';
 import BizError from '../error/biz-error';
 import { t } from '../i18n/i18n';
 import importService from '../service/import-service';
+import mailExtraService from '../service/mail-extra-service';
+import followupService from '../service/followup-service';
 
 app.get('/email/list', async (c) => {
 	const data = await emailService.list(c, c.req.query(), userContext.getUserId(c));
@@ -48,6 +50,33 @@ app.put('/email/read', async (c) => {
 
 app.get('/email/thread', async (c) => {
 	const data = await emailService.thread(c, c.req.query('emailId'), userContext.getUserId(c));
+	return c.json(result.ok(data));
+})
+
+// Thread, unsubscribe, read receipt, invitation, block and follow-up state of
+// one opened mail, in a single request.
+app.get('/email/context', async (c) => {
+	const data = await mailExtraService.context(c, c.req.query('emailId'), userContext.getUserId(c));
+	return c.json(result.ok(data));
+})
+
+app.post('/email/unsubscribe', async (c) => {
+	const data = await mailExtraService.unsubscribe(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+})
+
+app.post('/email/receipt', async (c) => {
+	const data = await mailExtraService.receipt(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+})
+
+app.post('/email/invite-reply', async (c) => {
+	const data = await mailExtraService.replyInvite(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+})
+
+app.put('/email/follow-up', async (c) => {
+	const data = await followupService.set(c, await c.req.json(), userContext.getUserId(c));
 	return c.json(result.ok(data));
 })
 

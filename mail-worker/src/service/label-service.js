@@ -43,7 +43,7 @@ async function filterAccessibleEmailIds(c, emailIds, userId) {
 		? or(eq(email.userId, userId), inArray(email.accountId, sharedIds))
 		: eq(email.userId, userId);
 	const rows = await orm(c).select({ emailId: email.emailId }).from(email)
-		.where(and(inArray(email.emailId, emailIds), accessCond))
+		.where(and(sql`${email.emailId} IN (SELECT value FROM json_each(${JSON.stringify(emailIds)}))`, accessCond))
 		.all();
 	return rows.map(r => r.emailId);
 }
@@ -118,13 +118,11 @@ const labelService = {
 		const accessible = await filterAccessibleEmailIds(c, ids, userId);
 		if (!accessible.length) return { applied: 0 };
 
-		for (const emailId of accessible) {
-			try {
-				await c.env.db.prepare(
-					`INSERT OR IGNORE INTO mail_label_email (label_id, email_id) VALUES (?, ?)`
-				).bind(Number(labelId), emailId).run();
-			} catch {}
-		}
+		// One statement for any number of mails; json_each also avoids D1's limit
+		// of 100 bound values.
+		await c.env.db.prepare(
+			`INSERT OR IGNORE INTO mail_label_email (label_id, email_id) SELECT ?, value FROM json_each(?)`
+		).bind(Number(labelId), JSON.stringify(accessible)).run();
 		return { applied: accessible.length };
 	},
 

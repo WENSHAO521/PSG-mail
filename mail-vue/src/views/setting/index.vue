@@ -98,6 +98,13 @@
                     <button class="psg-link" :disabled="signOutLoading" @click="signOutOthers">{{ $t('signOutOtherDevices') }}</button>
                   </div>
                 </div>
+                <div v-if="twoFactor" class="data-row">
+                  <span class="data-key">{{ $t('twoFactorTitle') }}</span>
+                  <div class="data-val">
+                    <span class="val-str">{{ twoFactor.enabled ? $t('twoFactorOn') : $t('twoFactorOff') }}</span>
+                    <button class="psg-link" @click="twoFactorRef.open()">{{ twoFactor.enabled ? $t('twoFactorManage') : $t('twoFactorTurnOn') }}</button>
+                  </div>
+                </div>
                 <div class="data-row">
                   <span class="data-key">{{ $t('undoSendSetting') }}</span>
                   <div class="data-val">
@@ -113,6 +120,12 @@
                   <div class="data-val">
                     <el-switch :model-value="userStore.user.replyFromReceived !== false"
                                @change="setReplyFromReceived"/>
+                  </div>
+                </div>
+                <div class="data-row">
+                  <span class="data-key">{{ $t('groupThreads') }}</span>
+                  <div class="data-val">
+                    <el-switch v-model="uiStore.groupThreads"/>
                   </div>
                 </div>
                 <div class="data-row">
@@ -413,6 +426,7 @@
     </el-scrollbar>
 
     <!-- Password dialog -->
+    <TwoFactorDialog v-if="twoFactor" ref="twoFactorRef" :status="twoFactor" @changed="loadTwoFactor" />
     <el-dialog class="password-settings-dialog" v-model="pwdShow" :title="$t('changePassword')" width="380">
       <div class="pwd-form">
         <div class="pwd-field">
@@ -439,9 +453,10 @@
 import { gravatarEnabled, setGravatarEnabled } from '@/utils/avatar.js'
 import { reactive, ref, computed, defineOptions, onMounted, onActivated, watch } from 'vue'
 import Account from '@/layout/account/index.vue'
-import { resetPassword, userDelete, signOutOtherSessions } from "@/request/my.js"
+import { resetPassword, userDelete, signOutOtherSessions, twoFactorStatus } from "@/request/my.js"
 import { trackerAllowList, trackerDisallow } from '@/request/tracker.js'
 import { useUserStore } from "@/store/user.js"
+import { useUiStore } from "@/store/ui.js"
 import router from "@/router/index.js"
 import { accountSetName, accountListAll } from "@/request/account.js"
 import { emailImport } from "@/request/email.js"
@@ -451,6 +466,7 @@ import { useSettingStore } from "@/store/setting.js"
 import { useMobileNavigationStore } from "@/store/mobile-navigation.js"
 import { Icon } from "@iconify/vue"
 import SignatureManager from "./components/SignatureManager.vue"
+import TwoFactorDialog from "./components/TwoFactorDialog.vue"
 import http from "@/axios/index.js"
 import { hasPerm } from "@/perm/perm.js"
 import { backupProviders, backupConnectUrl, backupStatus, backupDisconnect, backupStart } from "@/request/backup.js"
@@ -471,6 +487,14 @@ const setNameShow = ref(false)
 const accountName = ref(null)
 const fileInputRef = ref(null)
 const pwdShow = ref(false)
+// null until loaded: the row only appears once its state is known.
+const twoFactor = ref(null)
+const twoFactorRef = ref(null)
+const uiStore = useUiStore()
+function loadTwoFactor() {
+  twoFactorStatus().then(data => { twoFactor.value = data }).catch(() => {})
+}
+loadTwoFactor()
 const form = reactive({ currentPassword: '', password: '', newPwd: '' })
 const signOutLoading = ref(false)
 const signatureManagerRef = ref(null)

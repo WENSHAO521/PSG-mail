@@ -1,4 +1,5 @@
 import { loginThrottleKeys, assertLoginAllowed, recordLoginFailure } from './login-throttle';
+import mailGroupService from './mail-group-service';
 import BizError from '../error/biz-error';
 import verifyUtils from '../utils/verify-utils';
 import emailUtils from '../utils/email-utils';
@@ -58,6 +59,7 @@ const accountService = {
 		if (accountRow) {
 			throw new BizError(t('isRegAccount'));
 		}
+		await mailGroupService.assertFree(c, email);
 
 		// Registering a plus-address (user+tag@domain.com) as its own distinct
 		// mailbox requires already owning the base address — otherwise anyone

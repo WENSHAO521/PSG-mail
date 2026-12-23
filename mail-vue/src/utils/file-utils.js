@@ -1,7 +1,8 @@
 import Compressor from "compressorjs";
 
 export function getExtName(fileName) {
-    const index = fileName.lastIndexOf('.')
+    // Mail parts may come without a file name.
+    const index = String(fileName || '').lastIndexOf('.')
     return index !== -1 ? fileName.slice(index + 1).toLowerCase() : ''
 }
 

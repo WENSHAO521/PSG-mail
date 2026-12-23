@@ -26,9 +26,12 @@ import telegramService from './telegram-service';
 import kvCache from '../cache/kv-cache';
 import r2Service from './r2-service';
 import labelService from './label-service';
+import mailGroupService from './mail-group-service';
+import followupService from './followup-service';
+import mailExtraService, { extractExtras } from './mail-extra-service';
 import { draftAttPrefix } from './draft-service';
 import { ensureDeleteTime, ensureIsArchive, ensureIsSpam, ensureReplyTo, ensureSenderEmail } from '../utils/schema-guard';
-import { afterReceive } from '../email/after-receive';
+import { afterReceive, withoutGlobalForwarding } from '../email/after-receive';
 
 // References header for a reply: the original's own References chain plus
 // its Message-ID, so every client threads the whole conversation (it used to
@@ -318,6 +321,7 @@ const emailService = {
 
 		await this.emailAddAtt(c, list);
 		await labelService.attachLabels(c, list);
+		if (Number(type) === emailConst.type.SEND) await followupService.attach(c, list, userId);
 
 		if (!latestEmail) {
 			latestEmail = {
@@ -964,7 +968,8 @@ const emailService = {
 			subject, //邮件标题
 			attachments = [], //附件
 			autoSubmitted = false, //自动回复
-			requestReceipt = false //请求已读回执
+			requestReceipt = false, //请求已读回执
+			followUpDays = 0 // remind the sender when nobody replied by then
 		} = params;
 
 		// To may be empty when Cc or Bcc has someone (a Bcc-only mail), but
@@ -1007,6 +1012,8 @@ const emailService = {
 			const domain = '@' + emailUtils.getDomain(email);
 			return domainList.includes(domain);
 		});
+
+		const groups = await mailGroupService.byAddresses(c, allRecipients.filter(address => domainList.includes('@' + emailUtils.getDomain(address))));
 
 		if (c.env.admin !== userRow.email) {
 
@@ -1051,6 +1058,11 @@ const emailService = {
 			if (!sharedAccess) {
 				throw new BizError(t('sendEmailNotCurUser'));
 			}
+		}
+
+		const closedGroup = groups.find(group => !mailGroupService.canWrite(group, accountRow.email, { onSite: true }));
+		if (closedGroup) {
+			throw new BizError(t('groupNotAllowed', { email: closedGroup.email }), 403);
 		}
 
 		if (c.env.admin !== userRow.email) {
@@ -1218,10 +1230,19 @@ const emailService = {
 				emailData.bcc = JSON.stringify(bcc.map(e => ({ address: e, name: '' })));
 			}
 
+			// Mail that never leaves this site gets its Message-ID here, so
+			// replies to it can be threaded like any other mail.
+			if (allInternal) {
+				emailData.messageId = `<${crypto.randomUUID()}@${domain}>`;
+			}
+
 			if (sendType === 'reply') {
 				emailData.inReplyTo = emailRow.messageId;
 				emailData.relation = referencesFor(emailRow);
 			}
+
+			// Read before the attachments are stored, which replaces their content.
+			const onSiteExtras = extractExtras({ attachments, receiptTo: requestReceipt ? accountRow.email : '' });
 
 			//如果权限有发送次数增加用户发送次数
 			if (roleRow.sendCount && roleRow.sendType !== 'internal') {
@@ -1230,6 +1251,14 @@ const emailService = {
 
 			//保存到数据库并返回结果
 			emailResult = await orm(c).insert(email).values(emailData).returning().get();
+
+			if (Number(followUpDays) > 0) {
+				try {
+					await followupService.add(c, emailResult.emailId, userId, Math.min(30, Math.ceil(Number(followUpDays))));
+				} catch (e) {
+					console.error('save follow-up reminder failed', e?.message);
+				}
+			}
 
 			//保存内嵌附件
 			if (imageDataList.length > 0) {
@@ -1248,14 +1277,35 @@ const emailService = {
 			// Always deliver to internal recipients via DB, regardless of whether SMTP was also used.
 			// This handles: allInternal (no SMTP), mixed (SMTP for external + DB for internal).
 			const isInternalEmail = addr => domainList.includes('@' + emailUtils.getDomain(addr));
+			const isGroup = addr => groups.some(group => group.email.toLowerCase() === addr.toLowerCase());
 			const internalRecipients = [...new Set([
 				...receiveEmail.filter(isInternalEmail),
 				...cc.filter(isInternalEmail),
 				...bcc.filter(isInternalEmail)
-			])];
+			])].filter(addr => !isGroup(addr));
 			if (internalRecipients.length > 0) {
 				delivered = true;
-				await this.HandleOnSiteEmail(c, internalRecipients, emailResult, attList, { autoSubmitted });
+				await this.HandleOnSiteEmail(c, internalRecipients, emailResult, attList, { autoSubmitted, extras: onSiteExtras });
+			}
+
+			// Members of the groups written to, each once, and not again when
+			// they are named directly too.
+			const direct = new Set(internalRecipients.map(addr => addr.toLowerCase()));
+			const members = [...new Set(groups.flatMap(group => mailGroupService.recipients(group, accountRow.email)))]
+				.filter(addr => !direct.has(addr.toLowerCase()));
+			if (members.length > 0) {
+				delivered = true;
+				const copies = await Promise.allSettled(members.map((member, index) => mailGroupService.hub(c.env, member)
+					.deliverOnSite(member, emailResult, attList, {
+						autoSubmitted, extras: onSiteExtras,
+						// Once per mail: here only when nobody was written to directly.
+						globalForwarding: index === 0 && !internalRecipients.length,
+					})));
+				copies.filter(copy => copy.status === 'rejected').forEach(copy => console.error('group copy failed', copy.reason));
+				if (!internalRecipients.length && allInternal) {
+					emailResult.status = emailConst.status.DELIVERED;
+					await orm(c).update(email).set({ status: emailConst.status.DELIVERED }).where(eq(email.emailId, emailResult.emailId)).run();
+				}
 			}
 
 			const dateStr = dayjs().format('YYYY-MM-DD');
@@ -1645,7 +1695,7 @@ const emailService = {
 	},
 
 	//处理站内邮件发送
-	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false } = {}) {
+	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false, extras = null, groupCopy = false, globalForwarding = true } = {}) {
 
 		const setting = await settingService.query(c);
 		const { noRecipient } = setting;
@@ -1756,6 +1806,7 @@ const emailService = {
 
 			const emailRow = await orm(c).insert(email).values(emailData).returning().get();
 			deliveredRows.push(emailRow);
+			if (extras && emailRow.accountId) await mailExtraService.save(c, emailRow.emailId, extras);
 
 			//设置附件保存
 			for (const attRow of attList) {
@@ -1781,9 +1832,12 @@ const emailService = {
 			status = emailConst.status.BOUNCED;
 		}
 
-		await orm(c).update(email).set({ status, message: message }).where(eq(email.emailId, sendEmailData.emailId)).run();
+		// One group member refusing a mail doesn't make it undelivered.
+		if (!groupCopy) {
+			await orm(c).update(email).set({ status, message: message }).where(eq(email.emailId, sendEmailData.emailId)).run();
+		}
 
-		await this.dispatchOnSite(c, deliveredRows, allAccounts, setting, { autoSubmitted });
+		await this.dispatchOnSite(c, deliveredRows, allAccounts, globalForwarding ? setting : withoutGlobalForwarding(setting), { autoSubmitted });
 
 	},
 
@@ -2374,7 +2428,8 @@ const emailService = {
 		}
 		// Mail the user sent to one of their own addresses exists twice (the
 		// Sent copy and the received copy); show it once, as sent.
-		const rows = [...found.values()];
+		// The same goes for the other copy of the open mail itself.
+		const rows = [...found.values()].filter(r => !root.message_id || r.message_id !== root.message_id);
 		const sentKeys = new Set(rows.filter(r => r.type === emailConst.type.SEND)
 			.map(r => `${String(r.send_email).toLowerCase()}|${r.subject}`));
 		const list = rows

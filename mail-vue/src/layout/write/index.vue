@@ -103,6 +103,17 @@
             <span class="field-toggle" :class="{ 'is-on': form.requestReceipt }"
                   role="switch" :aria-checked="form.requestReceipt" :title="$t('readReceiptTip')"
                   @click.stop="form.requestReceipt = !form.requestReceipt">{{ $t('readReceipt') }}</span>
+            <el-dropdown trigger="click" @command="days => { form.followUpDays = days }">
+              <button type="button" class="field-toggle" :class="{ 'is-on': form.followUpDays }" :title="$t('followUpHint')">
+                {{ form.followUpDays ? $t('followUpToggleOn', { n: form.followUpDays }) : $t('followUpToggle') }}
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item v-for="n in FOLLOW_UP_DAYS" :key="n" :command="n">{{ $t('followUpDays', { n }) }}</el-dropdown-item>
+                  <el-dropdown-item v-if="form.followUpDays" divided :command="0">{{ $t('followUpStop') }}</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </div>
           <button type="button" class="icon-btn-sm" :title="$t('recentContacts')"
                   :aria-label="$t('recentContacts')" @click.stop="openContacts">
@@ -443,6 +454,7 @@
   </div>
 </template>
 <script setup>
+import { FOLLOW_UP_DAYS } from '@/utils/follow-up.js'
 import tinyEditor from '@/components/tiny-editor/index.vue'
 import {h, markRaw, nextTick, onMounted, onUnmounted, reactive, ref, toRaw, computed, watch} from "vue";
 import {Icon} from "@iconify/vue";
@@ -868,6 +880,8 @@ const form = reactive({
   separate: false,
   // Ask recipients' mail apps for a read receipt (Disposition-Notification-To).
   requestReceipt: false,
+  // Remind me if nobody replies within this many days; 0 = off.
+  followUpDays: 0,
 })
 
 const selectRecipientList = ref([])
@@ -1513,6 +1527,7 @@ function resetForm() {
   form.content = ''
   form.separate = false
   form.requestReceipt = false
+  form.followUpDays = 0
   form.attachments = []
   form.sendType = ''
   form.emailId = 0
@@ -1782,7 +1797,7 @@ async function templateVariableValues() {
   return {
     recipient_name: recipientName,
     editor_name: form.name,
-    date: dayjs().format(locale.value === 'zh' ? 'YYYY年M月D日' : 'MMMM D, YYYY'),
+    date: dayjs().format(locale.value === 'en' ? 'MMMM D, YYYY' : 'YYYY年M月D日'),
   }
 }
 
@@ -2755,6 +2770,7 @@ function close() {
   background: var(--psg-primary-muted);
 }
 
+button.field-toggle { border: 0; background: transparent; font-family: inherit; }
 .field-toggle {
   font-size: 11.5px;
   font-weight: 500;

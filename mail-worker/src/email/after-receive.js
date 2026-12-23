@@ -13,6 +13,15 @@ import { splitAddressList, shouldAutoReply, escapeHtml } from '../utils/inbound-
 // One auto-reply per sender per day, the RFC 3834 recommendation.
 const AUTO_REPLY_WINDOW = 60 * 60 * 24;
 
+// Site-wide Telegram / email / webhook forwarding runs once per mail; the other
+// copies of a group mail go without it.
+export const withoutGlobalForwarding = setting => ({
+	...setting,
+	tgBotStatus: settingConst.tgBotStatus.CLOSE,
+	forwardStatus: settingConst.forwardStatus.CLOSE,
+	webhookStatus: settingConst.webhookStatus.CLOSE,
+});
+
 // Everything that happens to a mail once it is stored in a mailbox: the
 // owner's rules, push notifications, personal forwarding, AI code
 // extraction, auto-reply and the admin's global Telegram / email / webhook

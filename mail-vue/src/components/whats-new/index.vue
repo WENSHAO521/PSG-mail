@@ -36,7 +36,7 @@ import { whatsNewVisible, currentNotes, markWhatsNewSeen, showWhatsNewIfUpdated 
 
 const { locale } = useI18n()
 const notes = currentNotes()
-const lang = computed(() => (locale.value === 'zh' ? 'zh' : 'en'))
+const lang = computed(() => (notes?.items[0][locale.value] ? locale.value : 'zh'))
 
 // Let the mailbox render first so the dialog doesn't compete with the load.
 onMounted(() => setTimeout(showWhatsNewIfUpdated, 1200))

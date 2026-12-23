@@ -1,4 +1,5 @@
 import app from '../hono/hono';
+import twoFactorService from '../service/two-factor-service';
 import userService from '../service/user-service';
 import result from '../model/result';
 import userContext from '../security/user-context';
@@ -11,6 +12,13 @@ app.delete('/user/delete', async (c) => {
 
 app.put('/user/setPwd', async (c) => {
 	await userService.setPwd(c, await c.req.json());
+	return c.json(result.ok());
+});
+
+// For a user who lost both their authenticator app and backup codes.
+app.put('/user/resetTwoFactor', async (c) => {
+	const { userId } = await c.req.json();
+	await twoFactorService.reset(c, userId);
 	return c.json(result.ok());
 });
 
