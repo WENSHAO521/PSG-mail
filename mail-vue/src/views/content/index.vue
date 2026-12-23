@@ -270,8 +270,7 @@
             {{ translating ? $t('translating') : $t('translatedInto', { lang: translateTargetLang === 'zh' ? $t('langZh') : $t('langEn') }) }}
           </span>
           <div class="translate-bar-actions" v-if="!translating">
-            <button type="button" class="translate-bar-btn" :aria-pressed="uiStore.bilingual"
-                    @click="uiStore.bilingual = !uiStore.bilingual">
+            <button type="button" class="translate-bar-btn" @click="uiStore.bilingual = !uiStore.bilingual">
               {{ uiStore.bilingual ? $t('translationOnly') : $t('translationBilingual') }}
             </button>
             <button type="button" class="translate-bar-btn" @click="showTranslation = false">{{ $t('showOriginal') }}</button>
@@ -308,7 +307,7 @@
           <div class="att-list">
             <div class="att-item" v-for="att in email.attList" :key="att.attId" @click="previewAtt(att)">
               <Icon v-bind="getIconByName(att.filename)" class="att-icon-file" />
-              <span class="att-name">{{ att.filename }}</span>
+              <span class="att-name">{{ att.filename || $t('attachment') }}</span>
               <span class="att-size">{{ formatBytes(att.size) }}</span>
               <div class="att-actions">
                 <button v-if="previewKind(att.filename)" type="button" class="icon-btn-sm"
@@ -744,7 +743,7 @@ function previewAtt(att) {
   if (kind) return attPreviewRef.value?.open(att, cvtR2Url(att.key))
   const link = document.createElement('a')
   link.href = cvtR2Url(att.key)
-  link.download = att.filename
+  link.download = att.filename || 'attachment'
   link.click()
 }
 
@@ -1674,16 +1673,15 @@ function handleDelete() {
     gap: 6px;
     min-height: 44px;
     padding: 0 8px;
-    border: 1px solid var(--psg-border);
-    border-radius: var(--psg-radius-sm);
-    background: var(--psg-surface);
+    border: 0;
+    border-radius: var(--psg-radius-full);
+    background: var(--psg-button);
     color: var(--psg-text);
     font-size: 13px;
     font-weight: 500;
   }
 
   .mobile-reader-actions button:first-child {
-    border-color: var(--psg-primary);
     background: var(--psg-primary);
     color: var(--psg-on-primary);
   }

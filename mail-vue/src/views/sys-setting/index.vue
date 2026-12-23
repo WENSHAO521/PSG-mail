@@ -602,15 +602,15 @@
                 </div>
               </div>
               <div class="setting-item">
-                <div><span>默认模型</span><p>留空时使用部署的 ai_model 或系统默认模型。</p></div>
-                <div><el-input v-model="setting.aiDefaultModel" size="small" placeholder="可选" style="width:220px" /></div>
+                <div><span>{{ $t('aiModel') }}</span><p>{{ $t('aiModelDesc') }}</p></div>
+                <div><el-input v-model="setting.aiDefaultModel" size="small" :placeholder="$t('optional')" style="width:220px" /></div>
               </div>
               <div class="setting-item">
-                <div><span>备用模型</span><p>主模型失败时才会使用，留空表示不自动切换。</p></div>
-                <div><el-input v-model="setting.aiFallbackModel" size="small" placeholder="可选" style="width:220px" /></div>
+                <div><span>{{ $t('aiFallback') }}</span><p>{{ $t('aiFallbackDesc') }}</p></div>
+                <div><el-input v-model="setting.aiFallbackModel" size="small" :placeholder="$t('optional')" style="width:220px" /></div>
               </div>
               <div class="setting-item">
-                <div><span>每日 AI 请求额度</span><p>0 表示不设置应用层额度，不会自动产生付费调用。</p></div>
+                <div><span>{{ $t('aiQuota') }}</span><p>{{ $t('aiQuotaDesc') }}</p></div>
                 <div><el-input-number v-model="setting.aiDailyQuota" :min="0" :max="10000" size="small" /></div>
               </div>
               <div class="setting-item">

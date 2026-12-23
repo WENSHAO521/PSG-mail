@@ -150,4 +150,9 @@ const followUpDate = computed(() => dayjs(props.context.followUp.due).format(loc
 }
 .notice-icon { flex-shrink: 0; color: var(--psg-text-secondary); }
 .notice-text { flex: 1 1 200px; min-width: 0; font-size: 13px; line-height: 1.5; }
+@media (max-width: 640px) {
+  // The question gets the whole line, its answers sit together below it.
+  .notice-text { flex-basis: calc(100% - 32px); }
+  .notice-text + .psg-link { margin-left: 32px; }
+}
 </style>

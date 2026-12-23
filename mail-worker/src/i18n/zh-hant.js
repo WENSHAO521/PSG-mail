@@ -34,8 +34,8 @@ const zh = {
 	totalSendLack: '剩餘傳送次數不足',
 	emptyRecipient: '請至少填寫一個收件人、副本或密件副本',
 	senderAccountNotExist: '寄件人信箱不存在',
-	noResendToken: 'Resend未配置，只能給站內信箱發件',
-	noSendProvider: '發信服務未配置，只能給站內信箱發件',
+	noResendToken: 'Resend未配置，只能給站內信箱寄件',
+	noSendProvider: '發信服務未配置，只能給站內信箱寄件',
 	bccOnlyLimit: '只填密件副本時最多 {{count}} 位密件副本收件人',
 	separateSendLimit: '分開傳送最多 {{count}} 位收件人',
 	separateNoCc: '分開傳送時不能同時使用副本或密件副本',
@@ -45,7 +45,7 @@ const zh = {
 	invalidAvatar: '頭像圖片格式無效或檔案過大',
 	invalidSignatures: '簽名資料無效',
 	invalidUndoSendSeconds: '撤銷傳送時長無效',
-	invalidReplyFromReceived: '回覆發件地址設定無效',
+	invalidReplyFromReceived: '回覆寄件地址設定無效',
 	invalidTranslateProvider: '翻譯引擎設定無效',
 	invalidTranslateKey: 'Google 翻譯 API 金鑰格式無效',
 	translatePrefUnavailable: '翻譯設定暫不可用，請稍後重試',
@@ -88,7 +88,7 @@ const zh = {
 	authExpired: '身份認證失效,請重新登入',
 	unauthorized: '權限不足',
 	bannedSend: '你沒有郵件傳送權限',
-	onlyInternalSend: '權限不足，只能給站內信箱發件',
+	onlyInternalSend: '權限不足，只能給站內信箱寄件',
 	noDomainPermAdd: '你沒有權限新增該網域信箱',
 	noDomainPermReg: '你沒有權限註冊該網域信箱',
 	noDomainPermRegKey: '你的註冊碼沒有權限註冊該網域信箱',
@@ -161,7 +161,7 @@ const zh = {
 		"系統設定": "系統設定",
 		"設定檢視": "設定檢視",
 		"設定修改": "設定修改",
-		'發件重置': '發件重置'
+		'寄件重置': '寄件重置'
 	}
 }
 

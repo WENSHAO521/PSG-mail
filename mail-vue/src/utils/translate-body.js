@@ -47,7 +47,14 @@ function appendBelow(doc, nodes, translations) {
     span.setAttribute('style', 'display:block;margin:2px 0 6px;opacity:.7')
     let after = node
     while (after.parentNode !== block) after = after.parentNode
+    // Closing punctuation belongs to the original line.
+    for (let next = after.nextSibling; next && next.tagName !== 'BR' && !BLOCKS.has(next.tagName); next = next.nextSibling) {
+      if (/\p{L}/u.test(next.textContent)) break
+      after = next
+    }
     after.after(span)
+    // The span is a block, so a line break right after it would leave a gap.
+    if (span.nextSibling?.tagName === 'BR') span.nextSibling.remove()
   }
 }
 

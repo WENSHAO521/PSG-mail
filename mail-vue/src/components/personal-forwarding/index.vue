@@ -83,11 +83,13 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Icon } from '@iconify/vue'
 import { forwardingAdd, forwardingQuery, forwardingRemove, forwardingResend, forwardingUpdate, forwardingVerify } from '@/request/forwarding.js'
 
+const { t } = useI18n()
 const items = ref([])
 const policy = reactive({ allowPersonalForward: false, allowForwardNotification: false, allowForwardFullCopy: false, allowForwardAttachments: false, forwardMaxAddresses: 3, publicAppUrlConfigured: false })
 const targetEmail = ref('')
@@ -96,7 +98,7 @@ const verifyingId = ref(null)
 const verificationCodes = reactive({})
 
 function statusText(status) {
-  return { pending: '待验证', verified: '已验证', enabled: '已启用', disabled: '已停用', blocked: '管理员已停用' }[status] || status
+  return { pending: t('forwardingPending'), verified: t('forwardingVerified'), enabled: t('forwardingOn'), disabled: t('forwardingOff'), blocked: t('forwardingBlocked') }[status] || status
 }
 async function load() {
   const data = await forwardingQuery()
@@ -112,15 +114,15 @@ async function addTarget() {
     targetEmail.value = ''
     await load()
     if (row?.id) verificationCodes[row.id] = ''
-    ElMessage({ message: '验证码已发送，请检查目标邮箱', type: 'success', plain: true })
+    ElMessage({ message: t('forwardCodeSent'), type: 'success', plain: true })
   } finally { loading.value = false }
 }
-async function resend(item) { await forwardingResend(item.id); await load(); ElMessage({ message: '验证码已重新发送', type: 'success', plain: true }) }
+async function resend(item) { await forwardingResend(item.id); await load(); ElMessage({ message: t('forwardCodeResent'), type: 'success', plain: true }) }
 async function verify(item) {
   const code = String(verificationCodes[item.id] || '').trim()
-  if (!/^\d{6}$/.test(code)) { ElMessage({ message: '请输入 6 位验证码', type: 'warning', plain: true }); return }
+  if (!/^\d{6}$/.test(code)) { ElMessage({ message: t('forwardCodeNeeded'), type: 'warning', plain: true }); return }
   verifyingId.value = item.id
-  try { await forwardingVerify(item.id, code); delete verificationCodes[item.id]; await load(); ElMessage({ message: '邮箱验证成功，请启用转发', type: 'success', plain: true }) }
+  try { await forwardingVerify(item.id, code); delete verificationCodes[item.id]; await load(); ElMessage({ message: t('forwardVerifiedMsg'), type: 'success', plain: true }) }
   finally { verifyingId.value = null }
 }
 async function toggleItem(item, enabled) { await forwardingUpdate(item.id, { enabled, mode: item.mode, includeAttachments: item.includeAttachments }); await load() }
@@ -133,7 +135,7 @@ async function saveItem(item) {
   await load()
 }
 function removeItem(item) {
-  ElMessageBox.confirm('删除后需要重新验证该转发地址，是否继续？', '删除转发地址', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' })
+  ElMessageBox.confirm(t('forwardDeleteConfirm'), t('forwardDeleteTitle'), { confirmButtonText: t('delete'), cancelButtonText: t('cancel'), type: 'warning' })
     .then(async () => { await forwardingRemove(item.id); await load() }).catch(() => {})
 }
 onMounted(() => { load().catch(() => {}) })

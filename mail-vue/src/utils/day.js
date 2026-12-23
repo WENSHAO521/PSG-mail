@@ -36,11 +36,11 @@ export function fromNow(date) {
 
 
     } else {
-
+        const hant = settingStore.lang === 'zh-Hant'
         if (isToday) {
-            if (diffSeconds < 60) return `几秒前`;
-            if (diffMinutes < 60) return `${diffMinutes}分钟前`;
-            if (diffHours >= 1 && diffHours < 2) return '1小时前';
+            if (diffSeconds < 60) return hant ? '剛剛' : `几秒前`;
+            if (diffMinutes < 60) return `${diffMinutes}${hant ? '分鐘' : '分钟'}前`;
+            if (diffHours >= 1 && diffHours < 2) return hant ? '1小時前' : '1小时前';
             return d.format('HH:mm');
         }
         else if (now.subtract(1, 'day').isSame(d, 'day')) {
