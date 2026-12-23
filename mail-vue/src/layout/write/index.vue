@@ -2447,10 +2447,10 @@ function close() {
   gap: 8px;
   height: 32px;
   max-width: 100%;
-  padding: 0 10px;
-  border: 1px solid var(--psg-border);
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: var(--psg-field);
   color: var(--psg-text);
   font: inherit;
   font-size: 13px;
@@ -2459,7 +2459,7 @@ function close() {
   &.selectable {
     cursor: pointer;
     @media (hover: hover) {
-      &:hover { border-color: var(--psg-primary); background: var(--psg-primary-muted); }
+      &:hover { background: var(--psg-surface-active); }
     }
   }
 
@@ -2676,7 +2676,7 @@ function close() {
   width: 30px;
   height: 30px;
   border: none;
-  border-radius: var(--compose-radius);
+  border-radius: var(--psg-radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2844,7 +2844,7 @@ function close() {
   padding: 0;
   background: transparent;
   font: inherit;
-  border-radius: var(--compose-radius);
+  border-radius: var(--psg-radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2883,9 +2883,8 @@ function close() {
     height: 26px;
     font-size: 11.5px;
     padding: 0 8px;
-    background: var(--psg-surface);
-    border: 1px solid var(--psg-border);
-    border-radius: var(--compose-radius);
+    background: var(--psg-card);
+    border-radius: var(--psg-radius-full);
     white-space: nowrap;
     flex-shrink: 0;
     max-width: 200px;
@@ -3070,9 +3069,9 @@ function close() {
   min-width: 0;
   min-height: 34px;
   padding: 5px 7px;
-  border: 1px solid var(--psg-border);
+  border: 1px solid transparent;
   border-radius: var(--compose-radius);
-  background: var(--psg-surface-muted);
+  background: var(--psg-card);
   color: var(--psg-text-secondary);
   font: inherit;
   font-size: 11px;
@@ -3180,8 +3179,8 @@ function close() {
   :deep(.el-tag) {
     height: 26px;
     padding: 0 6px 0 10px;
-    border: 1px solid var(--psg-border) !important;
-    border-radius: 999px !important;
+    border: 0 !important;
+    border-radius: var(--psg-radius-full) !important;
     background: var(--psg-surface-muted) !important;
     color: var(--psg-text) !important;
     font-size: 12.5px;
@@ -3398,7 +3397,7 @@ function close() {
   .tb-btn {
     width: 40px;
     height: 40px;
-    border-radius: var(--compose-radius);
+    border-radius: var(--psg-radius-full);
     background: var(--psg-surface);
   }
 
@@ -3474,7 +3473,7 @@ function close() {
 }
 
 /* ══════════════════════════════════════════════════════════
-   Proof compose — a sheet over a light dim. Header, From, To and
+   Compose — a sheet over a light dim. Header, From, To and
    Subject are full-width rows split by hairlines, like the head of a
    letter; the editor sits below; actions share one footer with the
    accent Send at the end. Minimised it docks bottom-right as a bar.
@@ -3528,7 +3527,7 @@ function close() {
 .wh-action-btn {
   width: 32px;
   height: 32px;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-muted);
 }
@@ -3567,7 +3566,7 @@ function close() {
 .from-chip {
   border: 0;
   background: transparent;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   height: 30px;
   padding: 0 6px;
   gap: 6px;
@@ -3610,7 +3609,7 @@ function close() {
 .tb-btn {
   height: 36px;
   min-width: 36px;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-secondary);
 }
@@ -3636,10 +3635,10 @@ function close() {
 
 .send-btn {
   height: 36px !important;
-  padding: 0 18px !important;
+  padding: 0 18px 0 20px !important;
   font-size: 14px !important;
   font-weight: 500 !important;
-  border-radius: var(--psg-radius-sm) 0 0 var(--psg-radius-sm) !important;
+  border-radius: var(--psg-radius-full) 0 0 var(--psg-radius-full) !important;
 }
 
 .send-group .send-later-btn {
@@ -3648,7 +3647,7 @@ function close() {
   min-width: 36px !important;
   padding: 0 !important;
   margin-left: 0 !important;
-  border-radius: 0 var(--psg-radius-sm) var(--psg-radius-sm) 0 !important;
+  border-radius: 0 var(--psg-radius-full) var(--psg-radius-full) 0 !important;
   border-left: 1px solid color-mix(in srgb, var(--psg-on-primary) 28%, transparent) !important;
 }
 
@@ -3807,8 +3806,7 @@ function close() {
   .toolbar-left { overflow: visible; gap: 0; }
   .tb-btn { width: 40px; height: 40px; background: transparent; }
   .tb-sep { margin: 0 4px 0 8px; }
-  .send-btn { height: 40px !important; min-width: 0 !important; padding: 0 18px !important;
-    border-radius: var(--psg-radius-sm) 0 0 var(--psg-radius-sm) !important; }
+  .send-btn { height: 40px !important; min-width: 0 !important; padding: 0 18px 0 20px !important; }
   .send-group .send-later-btn { height: 40px !important; width: 40px !important; min-width: 40px !important; }
 }
 </style>

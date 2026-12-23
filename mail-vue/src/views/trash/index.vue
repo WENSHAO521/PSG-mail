@@ -1,5 +1,5 @@
 <template>
-  <emailScroll
+  <emailScroll scene="trash"
     type="trash"
     ref="scroll"
     :getEmailList="getTrashList"

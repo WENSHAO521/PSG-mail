@@ -67,7 +67,7 @@ const hasNotes = !!currentNotes()
 }
 
 .about-body {
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
   padding: 40px 24px 60px;
   display: flex;
@@ -101,27 +101,28 @@ const hasNotes = !!currentNotes()
 
 .hero-product {
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   color: var(--psg-text);
   line-height: 40px;
 }
 
 .hero-version-chip {
+  font-variant-numeric: tabular-nums;
   margin-top: 10px;
   padding: 4px 12px;
-  font-family: var(--psg-font-mono);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--psg-text-secondary);
   background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
 }
 
 /* ── Card ─────────────────────────────────────────── */
 .about-card {
-  border: 1px solid var(--psg-border);
-  background: var(--psg-surface);
+  --psg-field: var(--psg-surface);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
   padding: 4px 0;
   overflow: hidden;
@@ -141,7 +142,7 @@ const hasNotes = !!currentNotes()
   justify-content: space-between;
   padding: 14px 20px;
   gap: 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--psg-border) 80%, var(--psg-surface));
+  border-bottom: 1px solid var(--psg-border);
 
   &:last-child { border-bottom: none; }
 }
@@ -217,9 +218,9 @@ const hasNotes = !!currentNotes()
 }
 
 .update-error-detail {
+  border-radius: var(--psg-radius-sm);
   margin: 0 20px 12px;
   padding: 8px 10px;
-  border: 1px solid var(--psg-danger);
   background: var(--psg-danger-muted);
   color: var(--psg-danger);
   font-size: 11px;
@@ -237,10 +238,6 @@ const hasNotes = !!currentNotes()
 .about-btn {
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  border-radius: var(--psg-radius-sm);
-  border-color: var(--psg-border);
   display: flex;
   align-items: center;
   gap: 6px;

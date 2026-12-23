@@ -76,13 +76,14 @@ pre,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--psg-border);
+  background-color: var(--psg-border-strong);
   border-radius: var(--psg-radius-full);
-  border: 2px solid var(--psg-canvas);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--psg-text-muted);
+  background-color: var(--psg-text-muted);
 }
 
 /* "Done · Undo" toast (utils/undo-toast.js). */
@@ -120,13 +121,14 @@ html.psg-theme-switching *::after {
   }
 }
 
-/* Display serif — used for page titles and the subject of an open mail,
-   the two places the screen reads like a typeset page. Never on labels. */
+/* Page titles, the open mail's subject and the sign-in headline: the
+   interface face in its wide cut (--psg-title-*). Chinese has no wide cut,
+   so there the weight carries the title. */
 .psg-display {
   font-family: var(--psg-font-display);
-  font-weight: 400;
-  letter-spacing: -.01em;
-  font-optical-sizing: auto;
+  font-weight: var(--psg-title-weight);
+  font-stretch: var(--psg-title-stretch);
+  letter-spacing: -.012em;
 }
 
 .psg-figure {

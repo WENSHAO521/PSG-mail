@@ -397,7 +397,7 @@ function getEmailList(emailId, size) {
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: transparent;
   color: var(--psg-text-muted);
   cursor: pointer;
@@ -420,35 +420,30 @@ function getEmailList(emailId, size) {
 .filter-chips {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  gap: 4px;
   flex-shrink: 0;
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-sm);
 }
 
 .filter-chip {
   border: none;
   background: transparent;
   cursor: pointer;
-  height: 24px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 12px;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   font-family: var(--psg-font-sans);
   color: var(--psg-text-muted);
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
   white-space: nowrap;
 
   &:hover:not(.active) { color: var(--psg-text); }
 
   &.active {
-    background: var(--psg-surface);
+    background: var(--psg-surface-active);
     color: var(--psg-text);
-    border: 0;
-    font-weight: 500;
-    box-shadow: var(--psg-shadow-xs);
+    font-weight: 600;
   }
 }
 
@@ -459,8 +454,8 @@ function getEmailList(emailId, size) {
   gap: 3px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--psg-radius-sm);
+  border: 0;
+  border-radius: var(--psg-radius-full);
   background: transparent;
   cursor: pointer;
   flex-shrink: 0;
@@ -486,8 +481,8 @@ function getEmailList(emailId, size) {
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 1px solid transparent;
-  border-radius: var(--psg-radius-sm);
+  border: 0;
+  border-radius: var(--psg-radius-full);
   background: transparent;
   cursor: pointer;
   flex-shrink: 0;

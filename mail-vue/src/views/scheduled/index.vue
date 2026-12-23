@@ -2,10 +2,6 @@
   <div class="workspace-page">
     <section class="workspace-hero" aria-labelledby="scheduled-title">
       <div>
-        <div class="workspace-eyebrow">
-          <span class="workspace-eyebrow-mark" aria-hidden="true" />
-          {{ $t('scheduled') }}
-        </div>
         <h1 id="scheduled-title">{{ $t('scheduled') }}</h1>
         <p>{{ $t('scheduledDesc') }}</p>
       </div>
@@ -43,9 +39,7 @@
       </header>
 
       <div v-if="!list.length" class="workspace-empty">
-        <div class="workspace-empty-icon">
-          <Icon icon="psg:clock" width="26" height="26" aria-hidden="true" />
-        </div>
+        <Scene name="scheduled" />
         <h3>{{ $t('scheduledEmpty') }}</h3>
         <p>{{ $t('scheduledEmptyDesc') }}</p>
       </div>
@@ -89,6 +83,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { ref, computed, onMounted, defineOptions } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
@@ -175,18 +170,18 @@ async function edit(row) {
 <style lang="scss" scoped>
 .item-list { overflow: hidden; }
 .item-row {
-  display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px;
-  border-bottom: 1px solid var(--psg-border); transition: background 0.12s ease;
-  &:last-child { border-bottom: none; }
+  border-radius: var(--psg-radius-md);
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px;
+  transition: background 0.12s ease;
   @media (hover: hover) { .item-actions { opacity: 0; } &:hover { background: var(--psg-surface-muted); .item-actions { opacity: 1; } } }
 }
 .item-icon {
   width: 32px; height: 32px; border-radius: var(--psg-radius-sm); flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; margin-top: 2px;
   background: var(--psg-surface-muted); border: 0; color: var(--psg-text-secondary);
-  &.status-sent { background: var(--psg-surface-active); border-color: var(--psg-border-strong); color: var(--psg-text); }
-  &.status-failed { background: var(--psg-danger-muted); border-color: var(--psg-danger); color: var(--psg-danger); }
-  &.status-cancelled { background: var(--psg-surface-muted); border-color: var(--psg-border); color: var(--psg-text-secondary); }
+  &.status-sent { background: var(--psg-surface-active); color: var(--psg-text); }
+  &.status-failed { background: var(--psg-danger-muted); color: var(--psg-danger); }
+  &.status-cancelled { background: var(--psg-surface-muted); color: var(--psg-text-secondary); }
 }
 .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .item-name { font-size: 13.5px; font-weight: 500; color: var(--psg-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -195,19 +190,20 @@ async function edit(row) {
 .error-text { color: var(--psg-danger); }
 
 .status-badge {
-  font-size: 12px; font-weight: 500; padding: 1px 7px; white-space: nowrap;
+  border-radius: var(--psg-radius-full);
+  font-size: 12px; font-weight: 500; padding: 2px 8px; white-space: nowrap;
   color: var(--psg-text-secondary); background: var(--psg-surface-muted); border: 0;
-  &.status-sent { color: var(--psg-text); background: var(--psg-surface-active); border-color: var(--psg-border-strong); }
-  &.status-failed { color: var(--psg-danger); background: var(--psg-danger-muted); border-color: var(--psg-danger); }
-  &.status-processing { color: var(--psg-primary); background: var(--psg-surface-muted); border-color: var(--psg-surface-active); }
+  &.status-sent { color: var(--psg-text); background: var(--psg-surface-active); }
+  &.status-failed { color: var(--psg-danger); background: var(--psg-danger-muted); }
+  &.status-processing { color: var(--psg-primary); background: var(--psg-surface-muted); }
 }
 
 .item-actions { display: flex; gap: 2px; flex-shrink: 0; transition: opacity 0.14s; }
 .act-btn {
   display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
-  border: none; background: transparent; border-radius: var(--psg-radius-sm); cursor: pointer;
+  border: none; background: transparent; border-radius: var(--psg-radius-full); cursor: pointer;
   color: var(--psg-text-secondary); transition: background 0.10s, color 0.10s;
-  &:hover { background: var(--psg-surface-muted); color: var(--psg-text); }
+  &:hover { background: var(--psg-surface-active); color: var(--psg-text); }
   &.danger:hover { background: var(--psg-danger-muted); color: var(--psg-danger); }
 }
 </style>

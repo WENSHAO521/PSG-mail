@@ -289,20 +289,20 @@ const sendSeries = ref([])
 const headerDate = computed(() => locale.value === 'en' ? dayjs().format('MMM D, YYYY') : dayjs().format('YYYY年M月D日'))
 
 const topic = computed(() => ({
-  // Proof palette, mirrored from tokens.css (echarts draws on canvas and
+  // Panorama palette, mirrored from tokens.css (echarts draws on canvas and
   // cannot resolve CSS var()). Charts sit on the white --psg-surface sheet.
-  color: uiStore.dark ? '#EDEDEF' : '#18181B',
-  background: uiStore.dark ? '#161618' : '#FFFFFF',
-  borderColor: uiStore.dark ? '#262629' : '#E6E6E9',
-  scaleLineColor: uiStore.dark ? '#262629' : '#EDEDF0',
-  crossColor: uiStore.dark ? '#3A3A3F' : '#CFCFD4',
-  axisColor: uiStore.dark ? '#8A8A91' : '#6B6B72',
-  splitLineColor: uiStore.dark ? '#262629' : '#EDEDF0',
+  color: uiStore.dark ? '#EAEEF8' : '#1B2440',
+  background: uiStore.dark ? '#182140' : '#FFFFFF',
+  borderColor: uiStore.dark ? '#29345A' : '#DDE5F0',
+  scaleLineColor: uiStore.dark ? '#29345A' : '#E8EEF6',
+  crossColor: uiStore.dark ? '#435080' : '#B7C4DA',
+  axisColor: uiStore.dark ? '#95A1C2' : '#5A6483',
+  splitLineColor: uiStore.dark ? '#29345A' : '#E8EEF6',
   accentGreen: uiStore.dark ? '#F4B6C6' : '#B04A6A',
   accentGreenRgb: uiStore.dark ? '244, 182, 198' : '176, 74, 106',
   // Secondary series — a neutral step, so the accent stays the one colour
-  accentSecondary: uiStore.dark ? '#4A4A50' : '#CFCFD4',
-  monoFont: "'JetBrains Mono', ui-monospace, monospace",
+  accentSecondary: uiStore.dark ? '#5F72A8' : '#86A0C6',
+  dataFont: "'Archivo Variable', 'Noto Sans SC', sans-serif",
 }))
 
 let leaveWidth = 0
@@ -620,7 +620,7 @@ function createIncreaseLine() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11,
         formatter: function (value, index) {
           if (index === 0) {
@@ -637,7 +637,7 @@ function createIncreaseLine() {
       type: 'value',
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11,
         margin: 8,
       },
@@ -763,7 +763,7 @@ function createEmailColumnChart() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11
       }
     },
@@ -785,7 +785,7 @@ function createEmailColumnChart() {
       },
       axisLabel: {
         color: topic.value.axisColor,
-        fontFamily: topic.value.monoFont,
+        fontFamily: topic.value.dataFont,
         fontSize: 11
       },
       type: 'value',
@@ -860,8 +860,9 @@ function createEmailColumnChart() {
 .page-title {
   margin: 0;
   font-family: var(--psg-font-display);
+  font-stretch: var(--psg-title-stretch);
   font-size: 32px;
-  font-weight: 400;
+  font-weight: var(--psg-title-weight);
   letter-spacing: -.01em;
   line-height: 40px;
   color: var(--psg-text);
@@ -884,11 +885,7 @@ function createEmailColumnChart() {
 
 .range-toggle {
   display: inline-flex;
-  padding: 2px;
-  gap: 2px;
-  background: var(--psg-surface-muted);
-  border: 0;
-  border-radius: var(--psg-radius-sm);
+  gap: 4px;
 }
 
 .range-btn {
@@ -897,19 +894,19 @@ function createEmailColumnChart() {
   background: transparent;
   height: 28px;
   padding: 0 12px;
-  font-family: var(--psg-font-mono);
-  font-size: 12px;
-  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--psg-text-muted);
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   cursor: pointer;
   transition: background-color var(--psg-dur-fast) var(--psg-ease), color var(--psg-dur-fast) var(--psg-ease);
 
   &:hover { color: var(--psg-text); }
   &.active {
-    background: var(--psg-surface);
+    background: var(--psg-surface-active);
     color: var(--psg-text);
-    box-shadow: var(--psg-shadow-xs);
+    font-weight: 600;
   }
 }
 
@@ -919,9 +916,9 @@ function createEmailColumnChart() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--psg-border);
-  border-radius: var(--psg-radius-sm);
-  background: var(--psg-surface);
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: transparent;
   color: var(--psg-text-muted);
   cursor: pointer;
   flex-shrink: 0;
@@ -929,7 +926,7 @@ function createEmailColumnChart() {
 
   @media (hover: hover) {
     &:hover {
-      border-color: var(--psg-border-strong);
+      background: var(--psg-surface-active);
       color: var(--psg-text);
     }
   }
@@ -942,11 +939,11 @@ function createEmailColumnChart() {
   to { transform: rotate(360deg); }
 }
 
-/* ── Stat band: four figures in one ruled strip ── */
+/* ── Stat band: four figures on one card ── */
 .stat-grid {
+  background: var(--psg-card);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--psg-border);
   border-radius: var(--psg-radius-lg);
   overflow: hidden;
   @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
@@ -964,8 +961,7 @@ function createEmailColumnChart() {
   flex-direction: column;
   gap: 8px;
   padding: 20px 24px;
-  background: var(--psg-surface);
-  box-shadow: -1px 0 0 var(--psg-border), 0 -1px 0 var(--psg-border);
+  background: transparent;
 
   .stat-label {
     font-size: 13px;
@@ -999,7 +995,7 @@ function createEmailColumnChart() {
   }
 
   .stat-delta {
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 500;
 
@@ -1018,10 +1014,9 @@ function createEmailColumnChart() {
   .stat-breakdown {
     display: flex;
     gap: 12px;
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     color: var(--psg-text-muted);
-    font-variant-numeric: tabular-nums;
   }
 
   .bd-normal { color: var(--psg-text-secondary); }
@@ -1040,9 +1035,9 @@ function createEmailColumnChart() {
 }
 
 .chart-card {
-  background: var(--psg-surface);
+  --psg-field: var(--psg-surface);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
-  border: 1px solid var(--psg-border);
   padding: 20px 24px 24px;
 
   .chart-head {
@@ -1117,7 +1112,7 @@ function createEmailColumnChart() {
 .source-rank {
   width: 16px;
   flex-shrink: 0;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
 }
@@ -1143,17 +1138,16 @@ function createEmailColumnChart() {
 }
 
 .source-pct {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-muted);
   flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .source-bar-track {
   height: 4px;
   border-radius: 2px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface-active);
   overflow: hidden;
 }
 
@@ -1167,10 +1161,9 @@ function createEmailColumnChart() {
   flex-shrink: 0;
   min-width: 32px;
   text-align: right;
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--psg-text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Today's sending: one figure against the seven-day average ── */
@@ -1196,9 +1189,10 @@ function createEmailColumnChart() {
 .ring-value {
   :deep(.el-statistic__number) {
     font-size: 48px !important;
-    font-weight: 400 !important;
+    font-weight: var(--psg-title-weight) !important;
     line-height: 52px !important;
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     color: var(--psg-text) !important;
     font-variant-numeric: tabular-nums;
   }
@@ -1213,7 +1207,7 @@ function createEmailColumnChart() {
   --ring-pct: 0;
   height: 6px;
   border-radius: 3px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface-active);
   overflow: hidden;
 }
 
@@ -1254,7 +1248,7 @@ function createEmailColumnChart() {
   &.delta-down { color: var(--psg-danger); }
 }
 
-/* ── Operational insights: a short ruled table of three ── */
+/* ── Operational insights: three figures side by side ── */
 .insights-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1271,11 +1265,9 @@ function createEmailColumnChart() {
   border: 0;
 
   &:first-child { padding-left: 0; }
-  & + & { border-left: 1px solid var(--psg-border); }
 
   @media (max-width: 767px) {
     padding: 12px 0;
-    & + & { border-left: 0; border-top: 1px solid var(--psg-border); }
   }
 }
 
@@ -1294,7 +1286,7 @@ function createEmailColumnChart() {
 }
 
 .insight-delta {
-  font-family: var(--psg-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 400;
   color: var(--psg-text-muted);

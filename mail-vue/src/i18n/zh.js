@@ -330,6 +330,8 @@ const zh = {
     newPassword: '新的密码',
     confirmPassword: '确认密码',
     add: '添加',
+    filterList: '筛选列表',
+    toolsSection: '工具',
     manage: '管理',
     rename: '改名',
     delete: '删除',

@@ -313,9 +313,9 @@ function formatDate(iso) {
 .vpn-view { height: 100%; }
 
 .vpn-body {
-  max-width: 820px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 32px 56px;
+  padding: 40px 32px 64px;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -356,8 +356,9 @@ h2 {
   h1 {
     margin: 0;
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     font-size: 32px;
-    font-weight: 400;
+    font-weight: var(--psg-title-weight);
     letter-spacing: -.01em;
     line-height: 40px;
     color: var(--psg-text);
@@ -393,10 +394,10 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
+  height: 40px;
   padding: 0 20px;
   flex-shrink: 0;
-  border-radius: var(--psg-radius-md);
+  border-radius: var(--psg-radius-full);
   background: var(--psg-primary);
   color: var(--psg-on-primary);
   font-size: 14px;

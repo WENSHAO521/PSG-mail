@@ -42,7 +42,7 @@ defineProps({
 
 .variant-pill {
   padding: 2px 8px;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: var(--psg-surface-muted);
   color: var(--psg-text-secondary);
   font-weight: 500;
@@ -50,7 +50,7 @@ defineProps({
 
 .tone-success {
   &.variant-dot .badge-dot { background: var(--psg-success); }
-  &.variant-pill { background: var(--psg-success-light-9); color: var(--psg-success); }
+  &.variant-pill { background: var(--psg-primary-muted); color: var(--psg-primary-hover); }
 }
 
 .tone-danger {

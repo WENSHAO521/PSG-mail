@@ -452,21 +452,14 @@ defineExpose({ openCreate: openAddRole })
   gap: 14px;
 }
 
-/* A hairline card like the rest of the admin pages; the grey fill was the
-   last "well" left after the redesign. */
 .role-card {
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
-  border-radius: var(--psg-radius-md);
+  --psg-field: var(--psg-surface);
+  background: var(--psg-card);
+  border-radius: var(--psg-radius-lg);
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color 0.16s ease;
-
-  @media (hover: hover) {
-    &:hover { border-color: var(--psg-border-strong); }
-  }
 }
 
 .role-card-head {

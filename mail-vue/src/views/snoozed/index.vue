@@ -1,5 +1,5 @@
 <template>
-  <emailScroll
+  <emailScroll scene="snoozed"
     type="snoozed"
     ref="scroll"
     :getEmailList="getSnoozeList"

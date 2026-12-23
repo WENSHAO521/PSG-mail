@@ -68,7 +68,7 @@ export const useUiStore = defineStore('ui', {
                 root.classList.toggle('dark', nextDark)
                 root.dataset.theme = nextMode
                 document.getElementById('theme-color-meta')
-                    ?.setAttribute('content', nextDark ? '#111317' : '#F4F5F7')
+                    ?.setAttribute('content', nextDark ? '#0D1329' : '#CFE0F4')
                 if (changed) {
                     void root.offsetHeight
                     requestAnimationFrame(() => requestAnimationFrame(() => {

@@ -7,10 +7,6 @@
       <!-- Page header -->
       <section class="workspace-hero" aria-labelledby="templates-title">
         <div>
-          <div class="workspace-eyebrow">
-            <span class="workspace-eyebrow-mark" aria-hidden="true" />
-            {{ $t('templates') }}
-          </div>
           <h1 id="templates-title">{{ $t('templates') }}</h1>
           <p>{{ $t('templatesDesc') }}</p>
         </div>
@@ -93,7 +89,7 @@
 
       <!-- Empty states -->
       <div v-if="!tplList.length" class="workspace-empty">
-        <div class="workspace-empty-icon"><Icon icon="psg:template" width="26" height="26" aria-hidden="true"/></div>
+        <Scene name="templates" />
         <h3>{{ $t('noTemplates') }}</h3>
         <p>{{ $t('templatesEmptyDesc') }}</p>
         <el-button type="primary" class="workspace-empty-action" @click="openAdd">
@@ -103,7 +99,7 @@
       </div>
 
       <div v-else-if="!filteredList.length" class="workspace-empty">
-        <div class="workspace-empty-icon"><Icon icon="psg:file-search" width="26" height="26" aria-hidden="true"/></div>
+        <Scene name="templates" />
         <h3>{{ $t('noMatchingTemplates') }}</h3>
         <p>{{ $t('noMatchingTemplatesDesc') }}</p>
       </div>
@@ -260,6 +256,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { reactive, ref, computed, onMounted, defineOptions, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
@@ -494,99 +491,13 @@ function useTemplate(tpl) {
 
 <style lang="scss" scoped>
 /* ── Outer shell ── */
-.page-outer {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 28px 32px 56px;
-
-  @media (max-width: 960px)  { padding: 20px 24px 40px; }
-  @media (max-width: 640px)  { padding: 16px 16px 32px; }
-}
-
-.space-y {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .editor-mode { display: flex; flex-direction: column; gap: 0; }
 
 .page-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
 .editor-grid { margin-top: 0; }
 
 /* ── Page header ── */
-.page-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  margin: 0;
-  font-family: var(--psg-font-display);
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -.01em;
-  line-height: 40px;
-  color: var(--psg-text);
-}
-
-.page-subtitle {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--psg-text-secondary);
-}
-
-.page-stats {
-  margin: 8px 0 0;
-  font-family: var(--psg-font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--psg-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.create-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 /* ── Toolbar ── */
-.header-actions {
-  padding: 8px 12px;
-  min-height: 44px;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  background: var(--psg-surface-muted);
-  border-radius: var(--psg-radius-md);
-  border: 0;
-
-  :deep(.el-input__wrapper) {
-    height: 30px;
-    box-shadow: none !important;
-    border: 0;
-    background: var(--psg-surface-muted);
-    border-radius: var(--psg-radius-sm);
-    transition: border-color 0.12s;
-    &:hover { border-color: var(--psg-border-strong); }
-  }
-  :deep(.el-input__wrapper.is-focus) {
-    border-color: var(--psg-primary) !important;
-  }
-
-  .search-input {
-    width: min(260px, calc(100vw - 200px));
-    flex-shrink: 0;
-  }
-}
-
 .filter-tabs {
   display: flex;
   align-items: center;
@@ -595,87 +506,61 @@ function useTemplate(tpl) {
 }
 
 .filter-tab {
+  border: 0;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--psg-radius-sm);
+  border-radius: var(--psg-radius-full);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--psg-text-secondary);
   font-family: inherit;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
   white-space: nowrap;
 
-  &:hover { background: var(--psg-surface-muted); border-color: var(--psg-border); }
+  &:hover { color: var(--psg-text); }
 
   &.active {
-    background: var(--psg-surface-muted);
-    border-color: var(--psg-surface-active);
-    color: var(--psg-primary);
+    background: var(--psg-surface-active);
+    color: var(--psg-text);
+    font-weight: 600;
   }
 }
 
 .filter-count {
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
-  font-weight: 500;
-  background: var(--psg-surface-muted);
+  font-weight: 400;
+  background: transparent;
   border: 0;
   padding: 0 4px;
   min-width: 16px;
   height: 16px;
   line-height: 14px;
   text-align: center;
-  color: var(--psg-text-secondary);
+  color: inherit;
 
-  .filter-tab.active & {
-    background: var(--psg-surface-active);
-    border-color: var(--psg-surface-active);
-    color: var(--psg-primary);
-  }
 }
 
 /* Empty state */
-.empty-state {
-  display: flex; flex-direction: column;
-  align-items: flex-start; gap: 6px;
-  padding: 40px 24px;
-  background: var(--psg-surface-muted);
-  border: 0;
-  border-radius: var(--psg-radius-md);
-  max-width: 480px;
-  margin: 8px auto 0;
-  text-align: left;
-}
-.empty-icon { color: var(--psg-text-secondary); opacity: 0.4; }
-.empty-title { font-size: 14.5px; font-weight: 500; color: var(--psg-text); }
-.empty-desc  { font-size: 12.5px; color: var(--psg-text-secondary); line-height: 1.5; }
-.empty-btn { margin-top: 10px; }
-
 /* ── Card grid ── */
 .tpl-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
-  padding: 16px;
+  padding: 0;
 }
 
 .tpl-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--psg-surface-muted);
-  border: 0;
-  border-radius: var(--psg-radius-md);
+  background: var(--psg-card);
+  border-radius: var(--psg-radius-lg);
   padding: 16px;
-  transition: border-color 0.16s ease;
-
-  @media (hover: hover) {
-    &:hover { border-color: var(--psg-border-strong); }
-  }
 }
 
 .tpl-card-head {
@@ -696,22 +581,23 @@ function useTemplate(tpl) {
   display: flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; flex-shrink: 0;
   border: none; background: transparent;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   color: var(--psg-text-muted);
   transition: background 0.10s, color 0.10s;
 
-  &:hover { background: var(--psg-surface-muted); color: var(--psg-text-secondary); }
+  &:hover { background: var(--psg-surface-active); color: var(--psg-text-secondary); }
   &.active { color: var(--psg-primary); }
   &.active :deep(svg) { fill: var(--psg-primary); }
 }
 
 .tpl-cat {
+  border-radius: var(--psg-radius-full);
   align-self: flex-start;
   font-size: 12px; font-weight: 500;
-  color: var(--psg-primary);
-  background: var(--psg-surface-muted);
+  color: var(--psg-primary-hover);
+  background: var(--psg-primary-muted);
   border: 0;
-  padding: 1px 7px;
+  padding: 2px 8px;
   white-space: nowrap;
 }
 
@@ -745,8 +631,7 @@ function useTemplate(tpl) {
 .tpl-footer {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--psg-border);
+  padding-top: 0;
 }
 
 .tpl-preview-btn {
@@ -763,10 +648,10 @@ function useTemplate(tpl) {
   display: flex; align-items: center; justify-content: center;
   width: 28px; height: 28px;
   border: none; background: transparent;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   color: var(--psg-text-secondary);
   transition: background 0.10s, color 0.10s;
-  &:hover { background: var(--psg-surface-muted); color: var(--psg-text); }
+  &:hover { background: var(--psg-surface-active); color: var(--psg-text); }
 }
 
 :deep(.danger-item) { color: var(--psg-danger) !important; }
@@ -808,8 +693,7 @@ function useTemplate(tpl) {
 /* ── Editor mode ── */
 .editor-nav {
   display: flex; align-items: center; gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--psg-border);
+  padding-bottom: 0;
   margin-bottom: 24px;
 }
 
@@ -826,7 +710,7 @@ function useTemplate(tpl) {
   flex: 1; font-size: 14px; font-weight: 500; color: var(--psg-text);
 }
 
-.save-btn { border-radius: var(--psg-radius-sm) !important; font-weight: 500 !important; }
+.save-btn { font-weight: 500 !important; }
 
 .editor-fields { display: flex; flex-direction: column; gap: 16px; }
 
@@ -856,9 +740,9 @@ function useTemplate(tpl) {
 
 .var-btn {
   display: flex; align-items: center; gap: 4px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-button);
   border: 0;
-  border-radius: var(--psg-radius-sm); cursor: pointer;
+  border-radius: var(--psg-radius-full); cursor: pointer;
   font-size: 11.5px; font-weight: 500;
   color: var(--psg-text-secondary); padding: 4px 10px;
   transition: border-color 0.12s, color 0.12s; font-family: inherit;
@@ -883,12 +767,14 @@ function useTemplate(tpl) {
   :deep(.el-select__wrapper) { border-radius: var(--psg-radius-sm) !important; }
 }
 
-/* A hairline like the fields above it, so the body reads as one field
-   (the muted fill left the white text area with no visible edge). */
+/* Filled like the fields above it, so the body reads as one field. */
 .editor-frame {
   height: 360px;
-  border: 1px solid var(--psg-border);
-  background: var(--psg-surface);
+  padding: 0 6px 6px;
+  background: var(--psg-field);
   border-radius: var(--psg-radius-sm); overflow: hidden;
 }
+
+.editor-frame :deep(.tox-edit-area__iframe) { border-radius: var(--psg-radius-xs); }
+.editor-frame :deep(.tox-editor-header) { border-bottom: 0 !important; }
 </style>

@@ -35,17 +35,19 @@
 
   <div class="app-shell"
        :data-mode="isMailRoute ? 'mail' : 'workspace'"
-       :data-folders="isFolderWorkspace ? 'true' : null"
-       :data-collapsed="String(sidebarCollapsed)"
+       :data-reader="emailStore.contentData.email ? 'open' : 'empty'"
        :data-mobile-detail="String(uiStore.mobileDetailOpen)"
        :data-reader-peek="readerDrag.mode === 'back' ? 'true' : null"
        :style="{ '--mail-list-w': listPaneWidth + 'px' }">
 
-    <!-- Desktop top bar (brand, sections, search, compose, account) -->
-    <Topbar class="shell-topbar" />
+    <Panorama class="shell-panorama" />
 
-    <!-- Folder column (desktop, mail mode) / slide-in sheet (phone) -->
+    <!-- Side column: brand, compose, folders, labels, tools (desktop) /
+         slide-in sheet (phone) -->
     <Folders class="shell-folders" />
+
+    <!-- Desktop top strip: search, notifications, account, theme -->
+    <Topbar class="shell-topbar" />
 
     <!-- ── Mobile top bar (hidden on desktop) ── -->
     <div class="mobile-chrome mobile-chrome--top">
@@ -94,6 +96,7 @@
 
 <script setup>
 import { Icon } from '@iconify/vue'
+import Panorama from '@/components/panorama/index.vue'
 import Topbar from '@/layout/topbar/index.vue'
 import Folders from '@/layout/folders/index.vue'
 import ContentPane from '@/views/content/index.vue'
@@ -277,11 +280,6 @@ function showNotice(data) {
 
 const MAIL_ROUTES = new Set(['email', 'all-inbox', 'send', 'draft', 'star', 'archive', 'snoozed', 'spam', 'trash', 'all-email', 'label', 'search'])
 const isMailRoute = computed(() => MAIL_ROUTES.has(route.meta?.name))
-// Workspace pages that are also entries in the folder column keep that
-// column on desktop, so leaving them works like switching any other folder.
-const FOLDER_WORKSPACE_ROUTES = new Set(['scheduled'])
-const isFolderWorkspace = computed(() => FOLDER_WORKSPACE_ROUTES.has(route.meta?.name))
-const sidebarCollapsed = computed(() => uiStore.asideCollapsed && window.innerWidth >= 1025)
 
 const keepAliveList = ['email', 'all-inbox', 'all-email', 'send', 'star', 'draft', 'archive', 'snoozed', 'spam', 'trash', 'label', 'search']
 const keepAliveWorkspace = ['sys-setting', 'analysis', 'access-mgmt', 'setting', 'templates', 'groups', 'scheduled']
@@ -656,46 +654,40 @@ onBeforeUnmount(() => {
 </style>
 
 <style lang="scss" scoped>
-/* ── Shell (Proof): one sheet laid edge to edge.
-   Top bar over folders | list | reader, split by hairlines. ── */
+/* ── Shell (Panorama): the landscape fills the window. The side column and
+   the top strip sit straight on its sky; the list, the reader and the
+   workspace pages are one sheet of paper in front of it, running off the
+   right and bottom edges. With no mail open there is no reader sheet, and
+   the landscape is what you see. ── */
 .app-shell {
   height: 100vh;
   overflow: hidden;
   display: grid;
   position: fixed;
   inset: 0;
-  padding: 0;
-  background: var(--psg-canvas);
-  grid-template-rows: 56px minmax(0, 1fr);
+  background: var(--sky-mid);
+  grid-template-rows: 60px minmax(0, 1fr);
+  --side-w: 240px;
 
   &[data-mode="mail"] {
-    grid-template-columns: 240px var(--mail-list-w, 420px) 1px minmax(360px, 1fr);
+    grid-template-columns: var(--side-w) var(--mail-list-w, 420px) 1px minmax(360px, 1fr);
     grid-template-areas:
-      "top top top top"
+      "folders top top top"
       "folders list gap detail";
   }
 
   &[data-mode="workspace"] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: var(--side-w) minmax(0, 1fr);
     grid-template-areas:
-      "top"
-      "main";
-  }
-
-  &[data-mode="workspace"][data-folders="true"] {
-    grid-template-columns: 240px minmax(0, 1fr);
-    grid-template-areas:
-      "top top"
+      "folders top"
       "folders main";
   }
 
   @media (max-width: 1280px) {
-    &[data-mode="mail"] {
-      grid-template-columns: 208px var(--mail-list-w, 360px) 1px minmax(0, 1fr);
-    }
+    --side-w: 212px;
 
-    &[data-mode="workspace"][data-folders="true"] {
-      grid-template-columns: 208px minmax(0, 1fr);
+    &[data-mode="mail"] {
+      grid-template-columns: var(--side-w) var(--mail-list-w, 360px) 1px minmax(0, 1fr);
     }
   }
 
@@ -703,23 +695,18 @@ onBeforeUnmount(() => {
   @media (max-width: 1024px) {
     display: block !important;
     height: 100dvh;
-    padding: 0;
+    /* Shows at the sheet's rounded top corners, under the header's ridge. */
+    background: var(--ridge-2);
   }
 }
 
-.shell-topbar { grid-area: top; }
-
-.shell-folders {
-  grid-area: folders;
-}
-
-.app-shell[data-mode="workspace"]:not([data-folders="true"]) .shell-folders {
-  @media (min-width: 1025px) { display: none; }
-}
+.shell-topbar { grid-area: top; position: relative; z-index: 1; }
+.shell-folders { grid-area: folders; position: relative; z-index: 1; }
 
 @media (max-width: 1024px) {
-  .shell-topbar { display: none; }
-  .shell-folders { margin: 0; }
+  .shell-topbar, .shell-panorama { display: none; }
+  /* The sheet and its backdrop are fixed and must rise above the chrome. */
+  .shell-folders { position: static; }
 }
 
 /* ── Mail panes ────────────────────────────────────────────── */
@@ -728,7 +715,14 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   background: var(--psg-surface);
-  border-left: 1px solid var(--psg-border);
+  position: relative;
+  z-index: 1;
+  border-top-left-radius: var(--psg-radius-xl);
+  box-shadow: var(--psg-shadow-sm);
+
+  @media (min-width: 1025px) {
+    .app-shell[data-reader="empty"] & { border-top-right-radius: var(--psg-radius-xl); }
+  }
 
   /* Mobile: sit between the fixed header and the bottom tab bar */
   @media (max-width: 1024px) {
@@ -738,7 +732,8 @@ onBeforeUnmount(() => {
     top: var(--m-header-h);
     bottom: var(--m-tabbar-h);
     height: auto;
-    border-right: none;
+    border-top-right-radius: var(--psg-radius-xl);
+    box-shadow: none;
     z-index: 5;
   }
 }
@@ -752,6 +747,8 @@ onBeforeUnmount(() => {
   cursor: col-resize;
   background: var(--psg-border);
   z-index: 6;
+
+  .app-shell[data-reader="empty"] & { background: transparent; }
 
   &::before {
     content: '';
@@ -788,8 +785,12 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
   background: var(--psg-surface);
   padding: 0;
+
+  .app-shell[data-reader="empty"] & { background: transparent; }
 
   /* Mobile: a full-screen reading page (its own back button + actions) */
   @media (max-width: 1024px) {
@@ -821,8 +822,12 @@ onBeforeUnmount(() => {
 /* ── Workspace pane ────────────────────────────────────────── */
 .workspace-pane {
   grid-area: main;
+  position: relative;
+  z-index: 1;
   min-height: 0;
   overflow: hidden;
+  border-top-left-radius: var(--psg-radius-xl);
+  box-shadow: var(--psg-shadow-sm);
   background: var(--psg-surface);
   display: flex;
   flex-direction: column;
@@ -834,12 +839,9 @@ onBeforeUnmount(() => {
     top: var(--m-header-h);
     bottom: var(--m-tabbar-h);
     height: auto;
+    border-top-right-radius: var(--psg-radius-xl);
     z-index: 5;
   }
-}
-
-.app-shell[data-folders="true"] .workspace-pane {
-  @media (min-width: 1025px) { border-left: 1px solid var(--psg-border); }
 }
 
 .workspace-body {
@@ -898,7 +900,7 @@ onBeforeUnmount(() => {
     display: block !important;
     right: auto;
     width: var(--split-list-w);
-    border-radius: 0;
+    border-top-right-radius: 0;
   }
 
   .app-shell .mail-detail-pane {

@@ -98,10 +98,9 @@ function formatNum(n) {
 
 <style scoped lang="scss">
 .provider-card {
-  border: 1px solid var(--psg-border);
-  /* Grey tile, same as the quota / stat tiles elsewhere. */
+  --psg-field: var(--psg-surface);
   border-radius: var(--psg-radius-lg);
-  background: var(--psg-surface);
+  background: var(--psg-card);
   padding: 18px 22px;
   display: flex;
   flex-direction: column;

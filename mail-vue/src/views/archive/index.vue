@@ -1,5 +1,5 @@
 <template>
-  <emailScroll
+  <emailScroll scene="archive"
     type="archive"
     ref="scroll"
     :getEmailList="getArchiveList"

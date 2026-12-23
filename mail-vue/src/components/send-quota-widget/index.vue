@@ -54,8 +54,7 @@ const title = computed(() => {
   z-index: 900;
   width: 176px;
   padding: 10px 12px;
-  border-radius: var(--psg-radius-md);
-  border: 1px solid var(--psg-border);
+  border-radius: var(--psg-radius-lg);
   background: var(--psg-surface);
   box-shadow: var(--psg-shadow-md);
   pointer-events: none;

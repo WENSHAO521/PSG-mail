@@ -2241,7 +2241,7 @@ function editSetting(settingForm, refreshStatus = true) {
   }
 
   .scroll-body {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 40px 32px 64px;
 
@@ -2317,25 +2317,13 @@ function editSetting(settingForm, refreshStatus = true) {
     color: var(--psg-text);
   }
 
-  /* Margin mark beside the open section. */
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    border-radius: 0 2px 2px 0;
-    background: transparent;
-  }
 
   &.active {
     background: var(--psg-surface-active);
     color: var(--psg-text);
     font-weight: 500;
 
-    &::before { background: var(--psg-primary); }
-    .settings-nav-icon { color: var(--psg-text); }
+    .settings-nav-icon { color: var(--psg-primary); }
   }
 
   @media (max-width: 820px) {
@@ -2361,8 +2349,9 @@ function editSetting(settingForm, refreshStatus = true) {
     margin: 0 0 4px;
     color: var(--psg-text);
     font-family: var(--psg-font-display);
+    font-stretch: var(--psg-title-stretch);
     font-size: 32px;
-    font-weight: 400;
+    font-weight: var(--psg-title-weight);
     letter-spacing: -.01em;
     line-height: 40px;
     @media (max-width: 640px) { font-size: 26px; line-height: 32px; }
@@ -2417,7 +2406,6 @@ function editSetting(settingForm, refreshStatus = true) {
   flex: 0 0 auto;
   min-width: 72px;
   height: 36px !important;
-  border-radius: var(--psg-radius-sm) !important;
   margin: 0 !important;
 }
 
@@ -2535,7 +2523,7 @@ function editSetting(settingForm, refreshStatus = true) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--psg-surface-muted);
+  background: var(--psg-surface);
   color: var(--psg-text-muted);
   font-size: 12px;
   font-weight: 550;
@@ -2586,7 +2574,7 @@ function editSetting(settingForm, refreshStatus = true) {
 .appearance-preview {
   position: sticky;
   top: 16px;
-  background: var(--psg-surface-muted);
+  background: transparent;
   border: 0;
   border-radius: var(--psg-radius-md);
   padding: 14px;
@@ -2668,7 +2656,7 @@ function editSetting(settingForm, refreshStatus = true) {
 .preview-button {
   margin-top: 4px;
   height: 28px;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   background: var(--psg-primary);
   color: var(--psg-on-primary);
   display: flex;
@@ -2697,8 +2685,7 @@ function editSetting(settingForm, refreshStatus = true) {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 12px;
-  /* The tiles carry their own hairline; no card or well behind them (the
-     .card-content frame drew a second border 1px outside each tile). */
+  /* The tiles are cards themselves; no card behind them. */
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
@@ -2741,11 +2728,11 @@ function editSetting(settingForm, refreshStatus = true) {
 }
 
 .card-content {
+  --psg-field: var(--psg-surface);
   padding: 4px 0;
   display: flex;
   flex-direction: column;
-  background: var(--psg-surface);
-  border: 1px solid var(--psg-border);
+  background: var(--psg-card);
   border-radius: var(--psg-radius-lg);
 }
 
@@ -3167,7 +3154,7 @@ function editSetting(settingForm, refreshStatus = true) {
      (the grid cell stretched it into an empty 150px pill). */
   justify-self: end;
   padding: 4px 8px;
-  border-radius: var(--psg-radius-xs);
+  border-radius: var(--psg-radius-full);
   font-size: 12px;
   font-weight: 500;
 }

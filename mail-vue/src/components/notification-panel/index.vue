@@ -55,9 +55,7 @@
 
       <!-- Empty -->
       <div v-else class="notif-empty">
-        <div class="notif-empty-icon" aria-hidden="true">
-          <Icon icon="psg:bell" width="18" height="18"/>
-        </div>
+        <Scene name="snoozed" />
         <p class="notif-empty-text">{{ $t('noNotifications') }}</p>
       </div>
     </div>
@@ -65,6 +63,7 @@
 </template>
 
 <script setup>
+import Scene from '@/components/scene/index.vue'
 import { Icon } from '@iconify/vue'
 import { useNotificationStore } from '@/store/notification.js'
 import { useI18n } from 'vue-i18n'
@@ -86,7 +85,7 @@ async function openNotification(item) {
 <style>
 .notif-popper {
   padding: 0 !important;
-  border-radius: var(--psg-radius-sm) !important;
+  border-radius: var(--psg-radius-lg) !important;
   overflow: hidden;
 }
 </style>
@@ -110,12 +109,11 @@ async function openNotification(item) {
     right: 4px;
     background: var(--psg-primary);
     color: var(--psg-on-primary);
-    border: 2px solid var(--psg-canvas);
-    font-family: var(--psg-font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 10px;
     font-weight: 500;
     height: 16px;
-    line-height: 12px;
+    line-height: 16px;
     padding: 0 4px;
     min-width: 16px;
   }
@@ -131,8 +129,7 @@ async function openNotification(item) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--psg-border);
+  padding: 14px 16px 6px;
   flex-shrink: 0;
 
   .notif-title {
@@ -152,29 +149,31 @@ async function openNotification(item) {
     border: none;
     cursor: pointer;
     font-size: 12px;
-    color: var(--psg-text-secondary);
+    color: var(--psg-primary);
+    font-weight: 500;
     padding: 0;
-    &:hover { color: var(--psg-text); }
+    &:hover { color: var(--psg-primary-hover); }
   }
 }
 
 
 .notif-list {
+  padding: 0 8px 8px;
   overflow-y: auto;
   flex: 1;
 }
 
 .notif-item {
+  position: relative;
+  border-radius: var(--psg-radius-md);
   display: block;
   width: 100%;
   border: 0;
   background: transparent;
   text-align: left;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--psg-border);
+  padding: 10px 12px 10px 24px;
   cursor: pointer;
 
-  &:last-child { border-bottom: none; }
   &:hover { background: var(--psg-surface-muted); }
 
   &:focus-visible {
@@ -182,9 +181,19 @@ async function openNotification(item) {
     outline-offset: -2px;
   }
 
-  &.is-unread {
-    box-shadow: inset 2px 0 0 var(--psg-primary);
+  /* The unread petal, as in the mail list. */
+  &.is-unread::before {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 15px;
+    width: 8px;
+    height: 8px;
+    border-radius: 100% 0;
+    background: var(--psg-primary);
   }
+
+  &.is-unread .notif-sender { font-weight: 600; }
 
   .notif-sender {
     font-size: 13px;
@@ -220,17 +229,6 @@ async function openNotification(item) {
   min-height: 156px;
   padding: 24px 18px;
   text-align: center;
-}
-
-.notif-empty-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--psg-text-muted);
-  background: var(--psg-surface-muted);
-  border: 1px solid var(--psg-border);
-  border-radius: var(--psg-radius-xs);
 }
 
 .notif-empty-text {

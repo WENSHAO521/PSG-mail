@@ -443,12 +443,8 @@ defineExpose({ openCreate: openAdd })
   :deep(.el-input__wrapper) {
     height: 30px;
     min-height: 32px;
-    border-radius: var(--psg-radius-sm);
-    transition: border-color 0.12s;
-    &:hover { border-color: var(--psg-border-strong); }
-  }
-  :deep(.el-input__wrapper.is-focus) {
-    border-color: var(--psg-primary) !important;
+    padding-inline: 14px;
+    border-radius: var(--psg-radius-full) !important;
   }
 
   .search-input {
@@ -477,21 +473,21 @@ defineExpose({ openCreate: openAdd })
     font-weight: 500;
     font-family: var(--psg-font-sans);
     color: var(--psg-text-secondary);
-    background: var(--psg-surface-muted);
+    background: transparent;
     border: 0;
-    border-radius: var(--psg-radius-xs);
+    border-radius: var(--psg-radius-full);
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.12s, color 0.12s, border-color 0.12s;
 
     @media (hover: hover) {
-      &:not(.active):hover { border-color: var(--psg-border-strong); color: var(--psg-text); }
+      &:not(.active):hover { color: var(--psg-text); }
     }
 
     &.active {
-      background: var(--psg-primary-muted);
-      border-color: transparent;
-      color: var(--psg-primary);
+      background: var(--psg-surface-active);
+      color: var(--psg-text);
+      font-weight: 600;
     }
   }
 }
@@ -506,18 +502,12 @@ defineExpose({ openCreate: openAdd })
     gap: 14px;
 
     .code-item {
-      background: var(--psg-surface-muted);
-      border-radius: var(--psg-radius-md);
-      border: 0;
+      background: var(--psg-card);
+      border-radius: var(--psg-radius-lg);
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: border-color 0.16s ease;
-
-      @media (hover: hover) {
-        &:hover { border-color: var(--psg-border-strong); }
-      }
 
       .code-item-head {
         display: flex;

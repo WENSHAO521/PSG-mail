@@ -1,6 +1,8 @@
 <template>
-  <!-- Mist phone header: the page title doubles as the folder switcher. -->
+  <!-- Phone header on the sky, two far ridges behind it; the page title
+       doubles as the folder switcher. -->
   <header class="m-header">
+    <Panorama strip />
     <button type="button" class="m-title" :aria-label="$t('menu')" @click="uiStore.asideShow = true">
       <span>{{ title }}</span>
       <Icon icon="psg:chevron-down" width="16" height="16" />
@@ -24,6 +26,7 @@ import { useI18n } from 'vue-i18n'
 import router from '@/router/index.js'
 import { useUiStore } from '@/store/ui.js'
 import { useUserStore } from '@/store/user.js'
+import Panorama from '@/components/panorama/index.vue'
 import NotificationPanel from '@/components/notification-panel/index.vue'
 
 const route = useRoute()
@@ -40,14 +43,14 @@ const initial = computed(() => ((userStore.user?.name || userStore.user?.email |
 
 <style scoped lang="scss">
 .m-header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   height: calc(64px + env(safe-area-inset-top, 0px));
   padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px 16px;
-  background: var(--psg-canvas);
-  border-bottom: 1px solid var(--psg-border);
+  > :not(.panorama) { position: relative; z-index: 1; }
 }
 
 .m-title {
@@ -61,14 +64,15 @@ const initial = computed(() => ((userStore.user?.name || userStore.user?.email |
   color: var(--psg-text);
   font: inherit;
   font-family: var(--psg-font-display);
-  font-size: 26px;
-  font-weight: 400;
+  font-stretch: var(--psg-title-stretch);
+  font-size: 23px;
+  font-weight: var(--psg-title-weight);
 
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   svg { flex: 0 0 auto; }
 
   /* Narrow phones: long admin titles (用户与访问管理) fit instead of truncating. */
-  @media (max-width: 360px) { font-size: 22px; }
+  @media (max-width: 360px) { font-size: 20px; }
 }
 
 .m-spacer { flex: 1; }
@@ -91,7 +95,8 @@ const initial = computed(() => ((userStore.user?.name || userStore.user?.email |
   height: 32px !important;
   margin-left: 4px;
   border-radius: 50% !important;
-  background: var(--psg-surface-active) !important;
+  background: var(--psg-text) !important;
+  color: var(--psg-surface) !important;
   overflow: hidden;
   font: inherit;
   font-size: 13px;
