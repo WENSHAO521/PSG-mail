@@ -31,10 +31,12 @@ export function splitAddressList(str) {
 
 const NO_REPLY_SENDER = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?)([+.\-_@]|$)/i;
 
-function header(email, key) {
+export function headerValue(email, key) {
 	const row = (email.headers || []).find(item => item.key?.toLowerCase() === key);
-	return row ? String(row.value || '').trim().toLowerCase() : '';
+	return row ? String(row.value || '').trim() : '';
 }
+
+const header = (email, key) => headerValue(email, key).toLowerCase();
 
 // RFC 3834: never auto-reply to automated mail, bounces or mailing lists,
 // or to ourselves. This is what keeps two auto-responders from looping.

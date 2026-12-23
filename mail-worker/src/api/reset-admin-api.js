@@ -2,6 +2,7 @@ import { maintenanceThrottleKeys, assertLoginAllowed, recordLoginFailure } from 
 import app from '../hono/hono';
 import result from '../model/result';
 import BizError from '../error/biz-error';
+import twoFactorService from '../service/two-factor-service';
 import userService from '../service/user-service';
 import timingSafeEqual from '../utils/secure-compare';
 
@@ -41,6 +42,8 @@ app.post('/reset-admin', async (c) => {
 	}
 
 	await userService.setPwd(c, { password, userId: adminRow.userId });
+	// Recovery also covers a lost authenticator app.
+	await twoFactorService.reset(c, adminRow.userId);
 
 	return c.json(result.ok());
 });

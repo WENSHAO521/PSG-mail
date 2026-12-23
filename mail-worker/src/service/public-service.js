@@ -1,3 +1,4 @@
+import twoFactorService from './two-factor-service';
 import { loginThrottleKeys, assertLoginAllowed, recordLoginFailure } from './login-throttle';
 import BizError from '../error/biz-error';
 import orm from '../entity/orm';
@@ -139,14 +140,12 @@ const publicService = {
 				type = roleRow ? roleRow.roleId : type;
 			}
 
-			const userSql = `INSERT INTO user (email, password, salt, type, os, browser, active_ip, create_ip, device, active_time, create_time)
-			VALUES ('${email}', '${hash}', '${salt}', '${type}', '${os}', '${browser}', '${activeIp}', '${activeIp}', '${device}', '${activeTime}', '${activeTime}')`
-
-			const accountSql = `INSERT INTO account (email, name, user_id)
-			VALUES ('${email}', '${emailUtils.getName(email)}', 0);`;
-
-			userList.push(c.env.db.prepare(userSql));
-			userList.push(c.env.db.prepare(accountSql));
+			// os, browser and device come from the User-Agent header: always bind.
+			userList.push(c.env.db.prepare(`INSERT INTO user (email, password, salt, type, os, browser, active_ip, create_ip, device, active_time, create_time)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+				.bind(email, hash, salt, type, os ?? '', browser ?? '', activeIp ?? '', activeIp ?? '', device ?? '', activeTime, activeTime));
+			userList.push(c.env.db.prepare('INSERT INTO account (email, name, user_id) VALUES (?, ?, 0)')
+				.bind(email, emailUtils.getName(email)));
 
 		}
 
@@ -185,17 +184,18 @@ const publicService = {
 
 		const userRow = await userService.selectByEmailIncludeDel(c, email);
 
-		if (email !== c.env.admin) {
-			throw new BizError(t('notAdmin'));
-		}
+		const isAdmin = email === c.env.admin && userRow && userRow.isDel !== isDel.DELETE;
+		const matches = await cryptoUtils.verifyPassword(password || '', isAdmin ? userRow.salt : '', isAdmin ? userRow.password : cryptoUtils.NO_ACCOUNT_HASH);
 
-		if (!userRow || userRow.isDel === isDel.DELETE) {
-			throw new BizError(t('notExistUser'));
-		}
-
-		if (!await cryptoUtils.verifyPassword(password, userRow.salt, userRow.password)) {
+		if (!isAdmin || !matches) {
 			await recordLoginFailure(c, throttle, counts);
-			throw new BizError(t('IncorrectPwd'));
+			throw new BizError(t('emailOrPwdIncorrect'));
+		}
+
+		// With two-step sign-in on, the password alone must not open this door either.
+		if (await twoFactorService.isEnabled(c, userRow.userId)) {
+			if (!params.code) throw new BizError(t('twoFactorCodeNeeded'), 428);
+			await twoFactorService.verify(c, userRow.userId, params.code);
 		}
 	}
 

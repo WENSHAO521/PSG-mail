@@ -13,6 +13,7 @@ import spamService from '../service/spam-service';
 import trackerService from '../service/tracker-service';
 import { readRaw } from '../utils/inbound-mail';
 import { afterReceive } from './after-receive';
+import mailExtraService, { extractExtras } from '../service/mail-extra-service';
 
 export async function email(message, env, ctx) {
 
@@ -173,6 +174,10 @@ export async function email(message, env, ctx) {
 			});
 		} catch (e) {
 			console.error('save sender failed', e);
+		}
+
+		if (account) {
+			await mailExtraService.save({ env }, emailRow.emailId, extractExtras(email));
 		}
 
 		attachments.forEach(attachment => {

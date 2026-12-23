@@ -24,6 +24,7 @@ import telegramService from './telegram-service';
 import sessionService from './session-service';
 import { toSessionUser } from '../utils/session-user';
 import reqUtils from '../utils/req-utils';
+import twoFactorService from './two-factor-service';
 import { loginThrottleKeys, assertLoginAllowed, recordLoginFailure } from './login-throttle';
 
 const PASSWORD_CHANGE_LIMIT = 8;
@@ -232,8 +233,16 @@ const loginService = {
 
 		const userRow = await userService.selectByEmailIncludeDel(c, email);
 
-		if (!userRow) {
-			if (throttle) await recordLoginFailure(c, throttle, counts);
+		if (!noVerifyPwd) {
+			// One answer, and one password hash of work, whether the address is
+			// unknown or the password is wrong: the sign-in page must not tell
+			// strangers which mailboxes exist.
+			const matches = await cryptoUtils.verifyPassword(password, userRow?.salt ?? '', userRow?.password ?? cryptoUtils.NO_ACCOUNT_HASH);
+			if (!userRow || !matches) {
+				await recordLoginFailure(c, throttle, counts);
+				throw new BizError(t('emailOrPwdIncorrect'));
+			}
+		} else if (!userRow) {
 			throw new BizError(t('notExistUser'));
 		}
 
@@ -246,16 +255,30 @@ const loginService = {
 		}
 
 		if (!noVerifyPwd) {
-			if (!await cryptoUtils.verifyPassword(password, userRow.salt, userRow.password)) {
-				await recordLoginFailure(c, throttle, counts);
-				throw new BizError(t('IncorrectPwd'));
-			}
 			if (counts.acct > 0) await c.env.kv.delete(throttle.acct);
 			if (cryptoUtils.needsRehash(userRow.password)) {
 				await userService.upgradePasswordHash(c, userRow, password);
 			}
 		}
 
+		// Two-step sign-in: the first step only earns a short-lived ticket.
+		if (await twoFactorService.isEnabled(c, userRow.userId)) {
+			return { twoFactor: true, ticket: await twoFactorService.issueTicket(c, userRow.userId) };
+		}
+
+		return { token: await this.createSession(c, userRow) };
+	},
+
+	async loginTwoFactor(c, { ticket, code }) {
+		const userId = await twoFactorService.readTicket(c, ticket);
+		const userRow = await userService.selectById(c, userId);
+		if (!userRow) throw new BizError(t('notExistUser'));
+		if (userRow.status === userConst.status.BAN) throw new BizError(t('isBanUser'));
+		await twoFactorService.verify(c, userId, code);
+		return { token: await this.createSession(c, userRow) };
+	},
+
+	async createSession(c, userRow) {
 		const uuid = uuidv4();
 		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid });
 
@@ -328,6 +351,11 @@ const loginService = {
 		if (!validUser) {
 			await c.env.kv.put(attemptKey, String(attempts + 1), { expirationTtl: PASSWORD_CHANGE_WINDOW_SECONDS });
 			throw new BizError(t('passwordChangeInvalid'), 400);
+		}
+
+		if (await twoFactorService.isEnabled(c, userRow.userId)) {
+			if (!params.code) throw new BizError(t('twoFactorCodeNeeded'), 428);
+			await twoFactorService.verify(c, userRow.userId, params.code);
 		}
 
 		await userService.setPwd(c, { password: newPassword, userId: userRow.userId });

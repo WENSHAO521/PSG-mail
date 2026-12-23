@@ -3,6 +3,7 @@ import userService from '../service/user-service';
 import result from '../model/result';
 import userContext from '../security/user-context';
 import sessionService from '../service/session-service';
+import twoFactorService from '../service/two-factor-service';
 import BizError from '../error/biz-error';
 import { t } from '../i18n/i18n';
 
@@ -14,6 +15,31 @@ app.get('/my/loginUserInfo', async (c) => {
 app.put('/my/resetPassword', async (c) => {
 	await userService.changeOwnPassword(c, await c.req.json(), userContext.getUserId(c), await userContext.getToken(c));
 	return c.json(result.ok());
+});
+
+app.get('/my/twoFactor', async (c) => {
+	return c.json(result.ok(await twoFactorService.status(c, userContext.getUserId(c))));
+});
+
+app.post('/my/twoFactor/setup', async (c) => {
+	const user = userContext.getUser(c);
+	return c.json(result.ok(await twoFactorService.setup(c, user.userId, user.email)));
+});
+
+app.post('/my/twoFactor/enable', async (c) => {
+	const { code } = await c.req.json();
+	return c.json(result.ok(await twoFactorService.enable(c, userContext.getUserId(c), code)));
+});
+
+app.post('/my/twoFactor/disable', async (c) => {
+	const { code } = await c.req.json();
+	await twoFactorService.disable(c, userContext.getUserId(c), code);
+	return c.json(result.ok());
+});
+
+app.post('/my/twoFactor/backupCodes', async (c) => {
+	const { code } = await c.req.json();
+	return c.json(result.ok(await twoFactorService.regenerateBackup(c, userContext.getUserId(c), code)));
 });
 
 app.get('/my/sessions', async (c) => {
