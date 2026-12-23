@@ -147,6 +147,7 @@
             <el-select id="rule-condition" v-model="ruleForm.conditionType" class="field-control">
               <el-option value="subject" :label="$t('conditionSubject')" />
               <el-option value="sender" :label="$t('conditionSender')" />
+              <el-option value="address" :label="$t('conditionAddress')" />
               <el-option value="all" :label="$t('ruleMatchAll')" />
             </el-select>
           </div>
@@ -351,7 +352,7 @@ async function deleteRule(id) {
 }
 
 function conditionLabel(type) {
-  const key = { sender: 'conditionSender', subject: 'conditionSubject', all: 'ruleMatchAll' }[type]
+  const key = { sender: 'conditionSender', address: 'conditionAddress', subject: 'conditionSubject', all: 'ruleMatchAll' }[type]
   return key ? t(key) : type
 }
 

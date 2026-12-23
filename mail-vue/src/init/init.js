@@ -6,7 +6,7 @@ import {loginUserInfo} from "@/request/my.js";
 import {permsToRouter, preloadAdminRoutes} from "@/perm/perm.js";
 import router from "@/router";
 import {websiteConfig} from "@/request/setting.js";
-import i18n from "@/i18n/index.js";
+import { browserLang, loadLanguage } from "@/i18n/index.js";
 
 let systemThemeMediaQuery = null;
 let systemThemeListener = null;
@@ -25,13 +25,8 @@ export async function init() {
     watchSystemTheme(uiStore);
 
     const token = localStorage.getItem('token');
-    if (!settingStore.lang) {
-        let lang = navigator.language.split('-')[0]
-        lang = lang === 'zh' ? lang : 'en'
-        settingStore.lang = lang
-    }
-
-    i18n.global.locale.value = settingStore.lang
+    if (!settingStore.lang) settingStore.lang = browserLang()
+    await loadLanguage(settingStore.lang)
 
     let setting = null;
 

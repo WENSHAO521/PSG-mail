@@ -119,11 +119,7 @@ function token(name, fallback) {
 }
 
 const language = computed(() => {
-  if (locale.value === 'zh') {
-    return 'zh_CN'
-  }
-
-  return 'en'
+  return { zh: 'zh_CN', 'zh-Hant': 'zh_TW' }[locale.value] || 'en'
 })
 
 function clearEditor() {

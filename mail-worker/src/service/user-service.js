@@ -2,6 +2,7 @@ import credentialService from './credential-service';
 import sessionService from './session-service';
 import { loginThrottleKeys, assertLoginAllowed, recordLoginFailure } from './login-throttle';
 import { ensureUserAvatar, ensureUserSignature } from '../utils/schema-guard';
+import mailGroupService from './mail-group-service';
 import BizError from '../error/biz-error';
 import accountService from './account-service';
 import orm from '../entity/orm';
@@ -672,6 +673,7 @@ const userService = {
 		if (accountRow) {
 			throw new BizError(t('isRegAccount'));
 		}
+		await mailGroupService.assertFree(c, email);
 
 		const role = roleService.selectById(c, type);
 

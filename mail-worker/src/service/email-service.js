@@ -26,6 +26,7 @@ import telegramService from './telegram-service';
 import kvCache from '../cache/kv-cache';
 import r2Service from './r2-service';
 import labelService from './label-service';
+import mailGroupService from './mail-group-service';
 import followupService from './followup-service';
 import mailExtraService, { extractExtras } from './mail-extra-service';
 import { draftAttPrefix } from './draft-service';
@@ -1012,6 +1013,8 @@ const emailService = {
 			return domainList.includes(domain);
 		});
 
+		const groups = await mailGroupService.byAddresses(c, allRecipients.filter(address => domainList.includes('@' + emailUtils.getDomain(address))));
+
 		if (c.env.admin !== userRow.email) {
 
 			//发件被禁用
@@ -1055,6 +1058,11 @@ const emailService = {
 			if (!sharedAccess) {
 				throw new BizError(t('sendEmailNotCurUser'));
 			}
+		}
+
+		const closedGroup = groups.find(group => !mailGroupService.canWrite(group, accountRow.email, { onSite: true }));
+		if (closedGroup) {
+			throw new BizError(t('groupNotAllowed', { email: closedGroup.email }), 403);
 		}
 
 		if (c.env.admin !== userRow.email) {
@@ -1269,14 +1277,31 @@ const emailService = {
 			// Always deliver to internal recipients via DB, regardless of whether SMTP was also used.
 			// This handles: allInternal (no SMTP), mixed (SMTP for external + DB for internal).
 			const isInternalEmail = addr => domainList.includes('@' + emailUtils.getDomain(addr));
+			const isGroup = addr => groups.some(group => group.email.toLowerCase() === addr.toLowerCase());
 			const internalRecipients = [...new Set([
 				...receiveEmail.filter(isInternalEmail),
 				...cc.filter(isInternalEmail),
 				...bcc.filter(isInternalEmail)
-			])];
+			])].filter(addr => !isGroup(addr));
 			if (internalRecipients.length > 0) {
 				delivered = true;
 				await this.HandleOnSiteEmail(c, internalRecipients, emailResult, attList, { autoSubmitted, extras: onSiteExtras });
+			}
+
+			// Members of the groups written to, each once, and not again when
+			// they are named directly too.
+			const direct = new Set(internalRecipients.map(addr => addr.toLowerCase()));
+			const members = [...new Set(groups.flatMap(group => mailGroupService.recipients(group, accountRow.email)))]
+				.filter(addr => !direct.has(addr.toLowerCase()));
+			if (members.length > 0) {
+				delivered = true;
+				const copies = await Promise.allSettled(members.map(member => mailGroupService.hub(c.env, member)
+					.deliverOnSite(member, emailResult, attList, { autoSubmitted, extras: onSiteExtras })));
+				copies.filter(copy => copy.status === 'rejected').forEach(copy => console.error('group copy failed', copy.reason));
+				if (!internalRecipients.length && allInternal) {
+					emailResult.status = emailConst.status.DELIVERED;
+					await orm(c).update(email).set({ status: emailConst.status.DELIVERED }).where(eq(email.emailId, emailResult.emailId)).run();
+				}
 			}
 
 			const dateStr = dayjs().format('YYYY-MM-DD');
@@ -1666,7 +1691,7 @@ const emailService = {
 	},
 
 	//处理站内邮件发送
-	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false, extras = null } = {}) {
+	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false, extras = null, groupCopy = false } = {}) {
 
 		const setting = await settingService.query(c);
 		const { noRecipient } = setting;
@@ -1803,7 +1828,10 @@ const emailService = {
 			status = emailConst.status.BOUNCED;
 		}
 
-		await orm(c).update(email).set({ status, message: message }).where(eq(email.emailId, sendEmailData.emailId)).run();
+		// One group member refusing a mail doesn't make it undelivered.
+		if (!groupCopy) {
+			await orm(c).update(email).set({ status, message: message }).where(eq(email.emailId, sendEmailData.emailId)).run();
+		}
 
 		await this.dispatchOnSite(c, deliveredRows, allAccounts, setting, { autoSubmitted });
 

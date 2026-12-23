@@ -59,8 +59,8 @@ function getArchiveList(emailId, size) {
   return emailArchiveList(accountId, allReceive, emailId, size)
 }
 
-function unarchiveAction(emailId) {
-  emailUnarchive([emailId]).then(() => scroll.value.deleteEmail([emailId]))
+function unarchiveAction(emailIds) {
+  emailUnarchive(emailIds).then(() => scroll.value.deleteEmail(emailIds))
     .catch(() => ElMessage({ message: t('operationFailMsg'), type: 'error', plain: true }))
 }
 </script>

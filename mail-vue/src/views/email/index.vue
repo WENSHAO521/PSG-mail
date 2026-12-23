@@ -87,21 +87,21 @@ function jumpContent(email) {
   uiStore.mobileDetailOpen = true
 }
 
-function archiveEmailAction(emailId) {
-  emailArchive([emailId])
+function archiveEmailAction(emailIds) {
+  emailArchive(emailIds)
     .then(() => {
-      scroll.value.deleteEmail([emailId])
+      scroll.value.deleteEmail(emailIds)
       undoToast(t('archivedMsg'), t('undo'), () => {
-        emailUnarchive([emailId]).then(() => scroll.value.refreshList())
+        emailUnarchive(emailIds).then(() => scroll.value.refreshList())
           .catch(() => ElMessage({ message: t('operationFailMsg'), type: 'error', plain: true }))
       })
     })
     .catch(() => ElMessage({ message: t('operationFailMsg'), type: 'error', plain: true }));
 }
 
-function spamEmailAction(emailId) {
-  emailMarkSpam([emailId]).then(() => {
-    scroll.value.deleteEmail([emailId])
+function spamEmailAction(emailIds) {
+  emailMarkSpam(emailIds).then(() => {
+    scroll.value.deleteEmail(emailIds)
   }).catch(() => ElMessage({ message: t('operationFailMsg'), type: 'error', plain: true }))
 }
 

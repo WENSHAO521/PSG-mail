@@ -21,8 +21,28 @@ export function emailDetail(emailId) {
     return http.get('/email/detail', {params: {emailId}, noMsg: true})
 }
 
-export function emailThread(emailId) {
-    return http.get('/email/thread', {params: {emailId}, noMsg: true})
+// Everything the reader shows around an opened mail: conversation, follow-up,
+// unsubscribe, read receipt, invitation and block state.
+export function emailContext(emailId) {
+    return http.get('/email/context', {params: {emailId}, noMsg: true})
+}
+
+export function emailUnsubscribe(emailId) {
+    return http.post('/email/unsubscribe', {emailId})
+}
+
+export function emailReceipt(emailId, send) {
+    return http.post('/email/receipt', {emailId, send})
+}
+
+// status: ACCEPTED | TENTATIVE | DECLINED
+export function emailInviteReply(emailId, status) {
+    return http.post('/email/invite-reply', {emailId, status})
+}
+
+// days: 1–30, or 0 to cancel the reminder.
+export function emailFollowUp(emailId, days) {
+    return http.put('/email/follow-up', {emailId, days})
 }
 
 export function emailSearch(query, accountId, allReceive, cursor, size) {

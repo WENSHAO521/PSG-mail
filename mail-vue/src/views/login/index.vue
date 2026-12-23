@@ -31,8 +31,8 @@
           </div>
         </div>
 
-        <span class="form-title">{{ show === 'login' ? $t('loginHeading') : $t('regBtn') }}</span>
-        <span class="form-desc">{{ show === 'login' ? $t('loginSubtitle') : $t('regTitle') }}</span>
+        <span class="form-title">{{ formTitle }}</span>
+        <span class="form-desc">{{ formDesc }}</span>
 
         <div v-show="show === 'login'">
           <label class="field-label">{{ $t('emailAccount') }}</label>
@@ -80,7 +80,16 @@
             <el-avatar src="/image/linuxdo.webp" :size="18" style="margin-right: 10px" />LinuxDo
           </el-button>
         </div>
-        <div v-show="show !== 'login'">
+        <!-- Second step of a two-step sign-in -->
+        <form v-if="show === 'code'" @submit.prevent="submitCode">
+          <label class="field-label" for="two-factor-code">{{ $t('twoFactorCode') }}</label>
+          <el-input id="two-factor-code" ref="codeInputRef" v-model="twoFactorCode" autocomplete="one-time-code"
+                    autocapitalize="none" spellcheck="false" maxlength="16" @input="onCodeInput"/>
+          <p class="code-hint">{{ $t('twoFactorBackupHint') }}</p>
+          <el-button class="btn" type="primary" native-type="submit" :loading="loginLoading">{{ $t('loginBtn') }}</el-button>
+          <button type="button" class="text-link code-back" @click="leaveCodeStep">{{ $t('back') }}</button>
+        </form>
+        <div v-show="show === 'register'">
           <!-- Registration always shows the domain, regardless of the admin's
                "hide sign-in domain" setting: that toggle is meant to stop
                login-page domain enumeration, but hiding it here just leaves
@@ -91,7 +100,7 @@
             <template #append>
               <div @click.stop="openSelect">
                 <el-select
-                    v-if="show !== 'login'"
+                    v-if="show === 'register'"
                     ref="mySelect"
                     v-model="suffix"
                     :placeholder="$t('select')"
@@ -138,7 +147,7 @@
             <el-avatar src="/image/linuxdo.webp" :size="18" style="margin-right: 10px" />LinuxDo
           </el-button>
         </div>
-        <template v-if="settingStore.settings.register === 0">
+        <template v-if="settingStore.settings.register === 0 && show !== 'code'">
           <div class="switch" @click="openRegister" v-if="show === 'login'">{{ $t('noAccount') }}
             <span>{{ $t('regSwitch') }}</span></div>
           <div class="switch" @click="show = 'login'" v-else>{{ $t('hasAccount') }} <span>{{ $t('loginSwitch') }}</span>
@@ -243,6 +252,17 @@
           />
         </div>
 
+        <div v-if="changeNeedsCode" class="password-field">
+          <label class="field-label">{{ $t('twoFactorCode') }}</label>
+          <el-input
+            class="password-input"
+            v-model="changeForm.code"
+            autocomplete="one-time-code"
+            maxlength="16"
+            @keyup.enter="submitChangePassword"
+          />
+        </div>
+
         <div class="password-security-note">
           <Icon icon="psg:info-circle" width="17" height="17" aria-hidden="true" />
           <span>{{ $t('forgotPasswordMsg') }}</span>
@@ -255,29 +275,15 @@
     </el-dialog>
     <!-- Language switcher — fixed top-right -->
     <el-dropdown class="lang-switcher" placement="bottom-end" trigger="click">
-      <button class="lang-btn" :title="settingStore.lang === 'zh' ? '切换语言' : 'Switch Language'">
-        <!-- Hand-drawn globe: outer circle + equatorial ellipse + meridian ellipse -->
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-             stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
-          <circle cx="9" cy="9" r="7"/>
-          <ellipse cx="9" cy="9" rx="7" ry="2.6"/>
-          <ellipse cx="9" cy="9" rx="2.6" ry="7"/>
-          <line x1="9" y1="2" x2="9" y2="16"/>
-          <line x1="2" y1="9" x2="16" y2="9"/>
-        </svg>
+      <button class="lang-btn" :title="$t('switchLanguage')" :aria-label="$t('switchLanguage')">
+        <Icon icon="psg:globe" width="18" height="18" aria-hidden="true" />
       </button>
       <template #dropdown>
         <el-dropdown-menu>
-          <el-dropdown-item @click="changeLang('zh')">
+          <el-dropdown-item v-for="item in LANGUAGES" :key="item.value" @click="changeLang(item.value)">
             <span class="lang-option">
-              <span class="lang-mark" :class="{ active: settingStore.lang === 'zh' }">ZH</span>
-              中文
-            </span>
-          </el-dropdown-item>
-          <el-dropdown-item @click="changeLang('en')">
-            <span class="lang-option">
-              <span class="lang-mark" :class="{ active: settingStore.lang === 'en' }">EN</span>
-              English
+              <span class="lang-mark" :class="{ active: settingStore.lang === item.value }">{{ item.mark }}</span>
+              {{ item.label }}
             </span>
           </el-dropdown-item>
         </el-dropdown-menu>
@@ -296,7 +302,7 @@ import BrandLogo from "@/components/brand-logo/index.vue"
 import Panorama from "@/components/panorama/index.vue";
 import router from "@/router";
 import {computed, nextTick, reactive, ref} from "vue";
-import {changePassword, login, register} from "@/request/login.js";
+import {changePassword, login, loginTwoFactor, register} from "@/request/login.js";
 import {websiteConfig} from "@/request/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useSettingStore} from "@/store/setting.js";
@@ -308,6 +314,7 @@ import {cvtR2Url} from "@/utils/convert.js";
 import {loginUserInfo} from "@/request/my.js";
 import {permsToRouter} from "@/perm/perm.js";
 import {useI18n} from "vue-i18n";
+import {LANGUAGES} from "@/i18n/index.js";
 import {oauthBindUser, oauthLinuxDoLogin} from "@/request/ouath.js";
 import {initPushNotifications} from "@/init/init.js";
 
@@ -323,14 +330,22 @@ const oauthLoading = ref(false);
 const showBindForm = ref(false);
 const changePasswordShow = ref(false);
 const changePasswordLoading = ref(false);
+// 'login' | 'code' (second step) | 'register'
 const show = ref('login')
+const formTitle = computed(() => t({ login: 'loginHeading', code: 'twoFactorTitle', register: 'regBtn' }[show.value]))
+const formDesc = computed(() => t({ login: 'loginSubtitle', code: 'twoFactorLoginDesc', register: 'regTitle' }[show.value]))
+const twoFactorCode = ref('')
+const codeInputRef = ref(null)
+let twoFactorTicket = ''
+const changeNeedsCode = ref(false)
 const rememberMe = ref(false)
 
 const changeForm = reactive({
   email: '',
   currentPassword: '',
   newPassword: '',
-  confirmPassword: ''
+  confirmPassword: '',
+  code: ''
 })
 
 function persistRemember() {
@@ -368,6 +383,8 @@ function resetChangePassword() {
   changeForm.currentPassword = ''
   changeForm.newPassword = ''
   changeForm.confirmPassword = ''
+  changeForm.code = ''
+  changeNeedsCode.value = false
 }
 
 function submitChangePassword() {
@@ -402,12 +419,12 @@ function submitChangePassword() {
   }
 
   changePasswordLoading.value = true
-  changePassword(email, changeForm.currentPassword, changeForm.newPassword)
+  changePassword(email, changeForm.currentPassword, changeForm.newPassword, changeForm.code.trim())
     .then(() => {
       changePasswordShow.value = false
       ElMessage({ message: t('passwordChangeSuccess'), type: 'success', plain: true })
     })
-    .catch(() => {})
+    .catch(e => { if (e?.code === 428) changeNeedsCode.value = true })
     .finally(() => { changePasswordLoading.value = false })
 }
 
@@ -582,7 +599,7 @@ async function linuxDoGetUser() {
 
       bindForm.oauthUserId = data.userInfo.oauthUserId;
 
-      if (!data.token) {
+      if (!data.token && !data.twoFactor) {
         showBindForm.value = true
         oauthLoading.value = false
         ElMessage({
@@ -594,7 +611,7 @@ async function linuxDoGetUser() {
         return;
       }
 
-      saveToken(data.token);
+      return finishFirstStep(data);
     }).catch(() => {
       oauthLoading.value = false
     })
@@ -655,7 +672,7 @@ function bind() {
 
   bindLoading.value = true
   oauthBindUser(form).then(data => {
-    saveToken(data.token)
+    return finishFirstStep(data)
   }).catch(() => {
     bindLoading.value = false
   })
@@ -694,11 +711,45 @@ const submit = () => {
 
   persistRemember()
   loginLoading.value = true
-  login(email, form.password).then(async data => {
-    await saveToken(data.token)
-  }).finally(() => {
+  login(email, form.password).then(finishFirstStep).finally(() => {
     loginLoading.value = false
   })
+}
+
+// A signed-in session, or the second step for accounts that use one.
+function finishFirstStep(data) {
+  if (!data.twoFactor) return saveToken(data.token)
+  twoFactorTicket = data.ticket
+  twoFactorCode.value = ''
+  showBindForm.value = false
+  oauthLoading.value = false
+  bindLoading.value = false
+  show.value = 'code'
+  nextTick(() => codeInputRef.value?.focus())
+}
+
+function leaveCodeStep() {
+  twoFactorTicket = ''
+  show.value = 'login'
+}
+
+// An app code is always six digits, so the sixth one signs in.
+function onCodeInput(value) {
+  if (/^\d{6}$/.test(value.trim())) submitCode()
+}
+
+function submitCode() {
+  const code = twoFactorCode.value.trim()
+  if (!code) {
+    ElMessage({ message: t('twoFactorCodeEmpty'), type: 'error', plain: true })
+    return
+  }
+  if (loginLoading.value) return
+  loginLoading.value = true
+  loginTwoFactor(twoFactorTicket, code).then(data => saveToken(data.token)).catch(() => {
+    twoFactorCode.value = ''
+    codeInputRef.value?.focus()
+  }).finally(() => { loginLoading.value = false })
 }
 
 async function saveToken(token) {
@@ -1158,6 +1209,9 @@ function submitRegister() {
   transition: color var(--psg-dur-fast) var(--psg-ease);
 }
 .text-link:hover { color: var(--psg-text); text-decoration: underline; text-underline-offset: 3px; }
+
+.code-hint { margin: 0 0 24px; font-size: 13px; line-height: 1.5; color: var(--psg-text-secondary); }
+.code-back { display: block; margin: 18px auto 0; }
 
 /* ── Buttons ────────────────────────────────────────────────── */
 .btn {

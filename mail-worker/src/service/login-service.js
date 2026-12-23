@@ -1,3 +1,4 @@
+import mailGroupService from './mail-group-service';
 import BizError from '../error/biz-error';
 import userService from './user-service';
 import emailUtils from '../utils/email-utils';
@@ -100,6 +101,7 @@ const loginService = {
 		if (accountRow) {
 			throw new BizError(t('isRegAccount'));
 		}
+		await mailGroupService.assertFree(c, email);
 
 		let defType = null
 

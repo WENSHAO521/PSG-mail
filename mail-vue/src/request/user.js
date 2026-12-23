@@ -9,6 +9,10 @@ export function userSetPwd(params) {
     return http.put('/user/setPwd', params)
 }
 
+export function userResetTwoFactor(userId) {
+    return http.put('/user/resetTwoFactor', { userId })
+}
+
 export function userSetStatus(params) {
     return http.put('/user/setStatus', params)
 }

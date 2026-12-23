@@ -1,10 +1,13 @@
 import i18next from 'i18next';
 import zh from './zh.js'
+import zhHant from './zh-hant.js'
 import en from './en.js'
 import app from '../hono/hono';
 
+const languageOf = header => header === 'zh-Hant' ? header : header?.split('-')[0]
+
 app.use('*', async (c, next) => {
-	const lang = c.req.header('accept-language')?.split('-')[0]
+	const lang = languageOf(c.req.header('accept-language'))
 	i18next.init({
 		lng: lang,
 	});
@@ -17,6 +20,9 @@ const resources = {
 	},
 	zh: {
 		translation: zh,
+	},
+	'zh-Hant': {
+		translation: zhHant,
 	},
 };
 

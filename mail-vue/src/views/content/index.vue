@@ -52,7 +52,7 @@
           <button type="button" class="icon-btn" :class="{ 'icon-btn--active': showTranslation }"
                   :aria-label="translateBtnLabel"
                   @click="handleTranslate" :disabled="translating">
-            <Icon v-if="translating" icon="svg-spinners:3-dots-fade" width="18" height="18" />
+            <Icon v-if="translating" icon="psg:loading" width="18" height="18" />
             <Icon v-else icon="psg:globe" width="18" height="18" />
           </button>
         </el-tooltip>
@@ -80,6 +80,15 @@
             <el-dropdown-menu>
               <el-dropdown-item v-if="canSnooze" @click="snoozeShow = true">
                 <Icon icon="psg:clock" width="16" height="16" /> {{ $t('snoozeAction') }}
+              </el-dropdown-item>
+              <el-dropdown-item v-if="context.unsubscribe && !context.unsubscribe.done && !email.isSpam" @click="unsubscribe">
+                <Icon icon="psg:mail-off" width="16" height="16" /> {{ $t('unsubscribe') }}
+              </el-dropdown-item>
+              <el-dropdown-item v-if="context.canBlock" @click="context.blockedRuleId ? unblock() : block()">
+                <Icon icon="psg:block" width="16" height="16" /> {{ context.blockedRuleId ? $t('unblock') : $t('blockSender') }}
+              </el-dropdown-item>
+              <el-dropdown-item v-if="email.type === 1 && !context.followUp" @click="followUpShow = true">
+                <Icon icon="psg:bell" width="16" height="16" /> {{ $t('followUpAction') }}
               </el-dropdown-item>
               <el-dropdown-item @click="handlePrint">
                 <Icon icon="psg:printer" width="16" height="16" /> {{ $t('printEmail') }}
@@ -125,6 +134,15 @@
             </el-dropdown-item>
             <el-dropdown-item v-if="canSnooze" @click="snoozeShow = true">
               <Icon icon="psg:clock" width="16" height="16" /> {{ $t('snoozeAction') }}
+            </el-dropdown-item>
+            <el-dropdown-item v-if="context.unsubscribe && !context.unsubscribe.done && !email.isSpam" @click="unsubscribe">
+              <Icon icon="psg:mail-off" width="16" height="16" /> {{ $t('unsubscribe') }}
+            </el-dropdown-item>
+            <el-dropdown-item v-if="context.canBlock" @click="context.blockedRuleId ? unblock() : block()">
+              <Icon icon="psg:block" width="16" height="16" /> {{ context.blockedRuleId ? $t('unblock') : $t('blockSender') }}
+            </el-dropdown-item>
+            <el-dropdown-item v-if="email.type === 1 && !context.followUp" @click="followUpShow = true">
+              <Icon icon="psg:bell" width="16" height="16" /> {{ $t('followUpAction') }}
             </el-dropdown-item>
             <el-dropdown-item @click="handlePrint">
               <Icon icon="psg:printer" width="16" height="16" /> {{ $t('printEmail') }}
@@ -181,6 +199,9 @@
               <span class="meta-sender-via" v-if="sentViaDomain" :title="$t('sentVia', { email: email.senderEmail })">
                 {{ $t('sentViaTag', { domain: sentViaDomain }) }}
               </span>
+              <span v-if="context.unsubscribe?.done" class="meta-unsubscribe">{{ $t('unsubscribed') }}</span>
+              <button v-else-if="context.unsubscribe && !email.isSpam" type="button" class="psg-link meta-unsubscribe"
+                      :disabled="context.busy" @click="unsubscribe">{{ $t('unsubscribe') }}</button>
             </div>
             <div class="meta-field" v-if="formateReceive(email.recipient)">
               <span class="meta-field-label">{{ $t('sentTo') }}</span>
@@ -217,6 +238,9 @@
           <button type="button" class="spam-banner-btn" :disabled="notSpamBusy" @click="markNotSpam">{{ $t('notSpam') }}</button>
         </div>
 
+        <MailNotices :email="email" :context="context" @reply-invite="replyInvite" @receipt="answerReceipt"
+                     @unblock="unblock" @follow-up="setFollowUp" />
+
         <!-- Tracker notice: open-tracking pixels the server blocked on
              receipt, with a way to load them anyway. -->
         <div v-if="trackerInfo.blocked || trackerInfo.clickTrackers" class="tracker-banner" role="status">
@@ -240,12 +264,16 @@
              translation (Google Translate style); this bar says so and
              offers the way back. -->
         <div v-if="showTranslation" class="translate-bar" role="status">
-          <Icon v-if="translating" icon="svg-spinners:3-dots-fade" width="18" height="18" class="translate-bar-icon" />
+          <Icon v-if="translating" icon="psg:loading" width="18" height="18" class="translate-bar-icon" />
           <Icon v-else icon="psg:globe" width="16" height="16" class="translate-bar-icon" />
           <span class="translate-bar-text">
             {{ translating ? $t('translating') : $t('translatedInto', { lang: translateTargetLang === 'zh' ? $t('langZh') : $t('langEn') }) }}
           </span>
           <div class="translate-bar-actions" v-if="!translating">
+            <button type="button" class="translate-bar-btn" :aria-pressed="uiStore.bilingual"
+                    @click="uiStore.bilingual = !uiStore.bilingual">
+              {{ uiStore.bilingual ? $t('translationOnly') : $t('translationBilingual') }}
+            </button>
             <button type="button" class="translate-bar-btn" @click="showTranslation = false">{{ $t('showOriginal') }}</button>
             <button type="button" class="translate-bar-btn" @click="switchTranslateLang">
               {{ translateTargetLang === 'zh' ? $t('translateToEn') : $t('translateToZh') }}
@@ -268,7 +296,7 @@
             <span class="translate-panel-title"><Icon icon="psg:sparkles" width="15" height="15" /> {{ aiPanelTitle }}</span>
             <button type="button" class="icon-btn-sm" :aria-label="$t('close')" @click="aiPanel = ''"><Icon icon="psg:close" width="15" height="15" /></button>
           </div>
-          <div v-if="aiLoading" class="translate-loading"><Icon icon="svg-spinners:3-dots-fade" width="24" height="24" /></div>
+          <div v-if="aiLoading" class="translate-loading"><Icon icon="psg:loading" width="24" height="24" /></div>
           <pre v-else class="translate-body">{{ aiResult }}</pre>
         </div>
 
@@ -298,9 +326,9 @@
 
         <!-- The rest of the conversation (earlier and later mails linked by
              Message-ID / References), oldest first; click one to read it. -->
-        <section v-if="threadList.length" class="thread-box" :aria-label="$t('conversation')">
-          <div class="thread-head">{{ $t('conversationCount', { n: threadList.length + 1 }) }}</div>
-          <button v-for="item in threadList" :key="item.emailId" type="button" class="thread-row"
+        <section v-if="context.thread.length" class="thread-box" :aria-label="$t('conversation')">
+          <div class="thread-head">{{ $t('conversationCount', { n: context.thread.length + 1 }) }}</div>
+          <button v-for="item in context.thread" :key="item.emailId" type="button" class="thread-row"
                   @click="openThreadMail(item)">
             <span class="thread-from">{{ item.type === 1 ? $t('threadMe') : (item.name || item.sendEmail) }}</span>
             <span class="thread-snippet">{{ threadSnippet(item) }}</span>
@@ -345,6 +373,13 @@
 
   <SnoozeDialog v-model="snoozeShow" @confirm="handleSnooze" />
 
+  <el-dialog v-model="followUpShow" :title="$t('followUpAction')" width="min(360px, calc(100vw - 32px))" append-to-body>
+    <p class="follow-up-hint">{{ $t('followUpHint') }}</p>
+    <div class="follow-up-days">
+      <el-button v-for="n in FOLLOW_UP_DAYS" :key="n" @click="followUpShow = false; setFollowUp(n)">{{ $t('followUpDays', { n }) }}</el-button>
+    </div>
+  </el-dialog>
+
   <el-image-viewer v-if="showPreview" :url-list="srcList" show-progress @close="showPreview = false" />
   <AttPreview ref="attPreviewRef" />
 </template>
@@ -354,8 +389,11 @@ import { deleteIsUndoable, trashUndoToast } from '@/utils/trash-undo.js'
 import ShadowHtml from '@/components/shadow-html/index.vue'
 import { reactive, ref, watch, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { emailDelete, emailRead, emailUnread, emailSpamVerdict, emailUnmarkSpam, emailThread, emailSnooze } from '@/request/email.js'
+import { emailDelete, emailRead, emailUnread, emailSpamVerdict, emailUnmarkSpam, emailSnooze } from '@/request/email.js'
 import SnoozeDialog from '@/components/snooze-dialog/index.vue'
+import MailNotices from './MailNotices.vue'
+import { useMailContext } from './use-mail-context.js'
+import { FOLLOW_UP_DAYS } from '@/utils/follow-up.js'
 import dayjs from 'dayjs'
 import { translateSegments } from '@/request/translate.js'
 import { trackerAllow } from '@/request/tracker.js'
@@ -382,6 +420,7 @@ import { labelApply, labelRemove } from '@/request/label.js'
 import { useMobileNavigationStore } from '@/store/mobile-navigation.js'
 import { hasPerm } from '@/perm/perm.js'
 import { parseMailHtml, htmlToPlainText } from '@/utils/html-sanitize.js'
+import { translatableTextNodes, translatableLines, translateHtml, translateLines } from '@/utils/translate-body.js'
 
 const emit = defineEmits(['back'])
 
@@ -392,7 +431,7 @@ const emailStore = useEmailStore()
 const avatarCache = useAvatarCacheStore()
 const labelStore = useLabelStore()
 const mobileNavigation = useMobileNavigationStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const mobileMenuRef = ref(null)
 
 // Reactive reference to the currently selected email
@@ -415,8 +454,8 @@ const srcList = reactive([])
 
 const translating = ref(false)
 const showTranslation = ref(false)
-const translatedText = ref('')
-const translatedHtml = ref('')
+// Translations of the body's text pieces, in reading order; null until done.
+const translated = ref(null)
 const translateTargetLang = ref('zh')
 let translateRun = 0
 const aiPanel = ref('')
@@ -447,29 +486,6 @@ function detectLang(text) {
   return cjk / Math.max(text.length, 1) > 0.1 ? 'zh' : 'en'
 }
 
-// Text nodes worth sending to the translator: visible, with at least one letter.
-const SKIP_TRANSLATE_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'TEMPLATE', 'CODE'])
-function translatableTextNodes(root) {
-  const nodes = []
-  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      for (let el = node.parentElement; el && el !== root; el = el.parentElement) {
-        if (SKIP_TRANSLATE_TAGS.has(el.tagName)) return NodeFilter.FILTER_REJECT
-      }
-      return /\p{L}/u.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
-    }
-  })
-  while (walker.nextNode()) nodes.push(walker.currentNode)
-  return nodes
-}
-
-// Keeps the node's own leading/trailing whitespace so inline spacing survives.
-function replaceKeepingSpace(original, translated) {
-  const lead = original.match(/^\s*/)[0]
-  const trail = original.match(/\s*$/)[0]
-  return lead + translated + trail
-}
-
 async function runTranslate(targetLang) {
   const e = email.value
   if (!e) return
@@ -478,25 +494,15 @@ async function runTranslate(targetLang) {
   translating.value = true
   showTranslation.value = true
   try {
-    if (e.content) {
-      const doc = new DOMParser().parseFromString(formatImage(e.content), 'text/html')
-      const nodes = translatableTextNodes(doc.body)
-      if (!nodes.length) throw new Error(t('translateEmpty'))
-      const res = await translateSegments({ segments: nodes.map(n => n.nodeValue.trim()), target_lang: targetLang })
-      if (runId !== translateRun || email.value?.emailId !== emailId) return
-      const out = res?.segments || []
-      nodes.forEach((n, i) => { if (out[i]) n.nodeValue = replaceKeepingSpace(n.nodeValue, out[i]) })
-      translatedHtml.value = doc.documentElement.outerHTML
-    } else {
-      const lines = String(e.text || '').split('\n')
-      const idx = lines.map((l, i) => /\p{L}/u.test(l) ? i : -1).filter(i => i >= 0)
-      if (!idx.length) throw new Error(t('translateEmpty'))
-      const res = await translateSegments({ segments: idx.map(i => lines[i].trim()), target_lang: targetLang })
-      if (runId !== translateRun || email.value?.emailId !== emailId) return
-      const out = res?.segments || []
-      idx.forEach((li, k) => { if (out[k]) lines[li] = replaceKeepingSpace(lines[li], out[k]) })
-      translatedText.value = lines.join('\n')
-    }
+    const segments = e.content
+      ? translatableTextNodes(new DOMParser().parseFromString(formatImage(e.content), 'text/html').body).map(n => n.nodeValue.trim())
+      : translatableLines(e.text).map(({ line }) => line.trim())
+    if (!segments.length) throw new Error(t('translateEmpty'))
+    // Traditional Chinese readers get Traditional Chinese.
+    const target = targetLang === 'zh' && locale.value === 'zh-Hant' ? 'zh-TW' : targetLang
+    const res = await translateSegments({ segments, target_lang: target })
+    if (runId !== translateRun || email.value?.emailId !== emailId) return
+    translated.value = res?.segments || []
   } catch (error) {
     if (runId !== translateRun) return
     ElMessage({ message: error?.message || t('translateFailed'), type: 'error', plain: true })
@@ -506,25 +512,16 @@ async function runTranslate(targetLang) {
   }
 }
 
-const bodyHtml = computed(() => (showTranslation.value && translatedHtml.value)
-  ? translatedHtml.value
-  : formatImage(email.value?.content))
-const bodyText = computed(() => (showTranslation.value && translatedText.value)
-  ? translatedText.value
+const bodyHtml = computed(() => {
+  const html = formatImage(email.value?.content)
+  return showTranslation.value && translated.value && html ? translateHtml(html, translated.value, uiStore.bilingual) : html
+})
+const bodyText = computed(() => showTranslation.value && translated.value
+  ? translateLines(email.value?.text, translated.value, uiStore.bilingual)
   : email.value?.text)
 
-// Conversation: the other mails of this thread, loaded per opened mail.
-const threadList = ref([])
-let threadReq = 0
-watch(() => email.value?.emailId, async id => {
-  threadList.value = []
-  if (!id) return
-  const req = ++threadReq
-  try {
-    const list = await emailThread(id)
-    if (req === threadReq) threadList.value = list || []
-  } catch {}
-}, { immediate: true })
+const { context, replyInvite, answerReceipt, unsubscribe, block, unblock, setFollowUp } = useMailContext(email)
+const followUpShow = ref(false)
 
 function threadSnippet(item) {
   const text = item.text || htmlToPlainText(item.content || '')
@@ -583,7 +580,7 @@ function handleTranslate() {
   const e = email.value
   if (!e) return
   // Re-showing the same translation needs no new request.
-  if (translatedHtml.value || translatedText.value) {
+  if (translated.value) {
     showTranslation.value = true
     return
   }
@@ -593,8 +590,7 @@ function handleTranslate() {
 }
 
 function switchTranslateLang() {
-  translatedHtml.value = ''
-  translatedText.value = ''
+  translated.value = null
   translateTargetLang.value = translateTargetLang.value === 'zh' ? 'en' : 'zh'
   runTranslate(translateTargetLang.value)
 }
@@ -711,8 +707,7 @@ watch(email, (newEmail) => {
   showTranslation.value = false
   translating.value = false
   translateRun++
-  translatedText.value = ''
-  translatedHtml.value = ''
+  translated.value = null
   aiPanel.value = ''
   aiResult.value = ''
 }, { immediate: true })
@@ -1251,6 +1246,9 @@ function handleDelete() {
   padding-top: 2px;
 }
 
+.meta-unsubscribe { flex-shrink: 0; font-size: 12px; color: var(--psg-text-secondary); }
+.follow-up-hint { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--psg-text-secondary); }
+.follow-up-days { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; :deep(.el-button) { margin: 0; } }
 .meta-sender-via {
   font-size: 12px;
   color: var(--psg-text-muted);

@@ -28,6 +28,11 @@
                 @click="setTab('keys')">
           {{ $t('tabRegistrationKeys') }}
         </button>
+        <button v-if="hasPerm('user:query')" type="button" role="tab" class="tab-btn"
+                :class="{ active: activeTab === 'groups' }" :aria-selected="activeTab === 'groups'"
+                @click="setTab('groups')">
+          {{ $t('tabMailGroups') }}
+        </button>
       </nav>
 
       <keep-alive>
@@ -46,6 +51,7 @@ import { hasPerm } from '@/perm/perm.js'
 import UsersTab from './users-tab.vue'
 import RolesTab from './roles-tab.vue'
 import RegKeysTab from './reg-keys-tab.vue'
+import GroupsTab from './groups-tab.vue'
 
 defineOptions({ name: 'access-mgmt' })
 
@@ -57,6 +63,7 @@ const availableTabs = computed(() => [
   hasPerm('user:query') ? 'users' : null,
   hasPerm('role:query') ? 'roles' : null,
   hasPerm('reg-key:query') ? 'keys' : null,
+  hasPerm('user:query') ? 'groups' : null,
 ].filter(Boolean))
 
 const activeTab = ref(
@@ -75,18 +82,20 @@ function setTab(tab) {
   router.replace({ query: { ...route.query, tab } })
 }
 
-const tabComponents = { users: UsersTab, roles: RolesTab, keys: RegKeysTab }
+const tabComponents = { users: UsersTab, roles: RolesTab, keys: RegKeysTab, groups: GroupsTab }
 const activeTabRef = ref(null)
 
 const primaryActionLabel = computed(() => {
   if (activeTab.value === 'users') return t('addUser')
   if (activeTab.value === 'roles') return t('addRoleTitle')
+  if (activeTab.value === 'groups') return t('mailGroupAdd')
   return t('createKey')
 })
 
 const primaryActionIcon = computed(() => {
   if (activeTab.value === 'users') return 'psg:user-plus'
   if (activeTab.value === 'roles') return 'psg:add-circle'
+  if (activeTab.value === 'groups') return 'psg:group'
   return 'psg:key'
 })
 

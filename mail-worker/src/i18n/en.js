@@ -121,6 +121,11 @@ const en = {
 	twoFactorCodeNeeded: 'This account uses two-step sign-in. Enter a code',
 	unsubscribeFailed: 'This mail has no working way to unsubscribe',
 	inviteReplyInvalid: 'This invitation cannot be answered',
+	groupAddressTaken: 'This address is already a group',
+	groupInvalid: 'Invalid group settings',
+	groupMemberCount: 'A group needs 1 to {{max}} members',
+	groupMemberMissing: 'These mailboxes do not exist: {{list}}',
+	groupNotAllowed: 'You can\'t write to the group {{email}}',
 	followUpInvalid: 'Choose between 1 and 30 days',
 	perms: {
 		"邮件": "Emails",

@@ -5,7 +5,7 @@ import aiProviderService from './ai-provider-service';
 import translateService from './translate-service';
 
 const OPERATIONS = new Set(['translate_zh', 'translate_en', 'rewrite', 'formal', 'concise', 'grammar']);
-const TARGET_LANGUAGE_NAMES = { zh: 'Chinese (Simplified)', en: 'English' };
+const TARGET_LANGUAGE_NAMES = { zh: 'Chinese (Simplified)', 'zh-TW': 'Chinese (Traditional, Taiwan)', en: 'English' };
 const MAX_SEGMENTS = 600;
 const MAX_SEGMENT_CHARS = 2000;
 const BATCH_CHARS = 2500;

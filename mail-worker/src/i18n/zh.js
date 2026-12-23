@@ -121,6 +121,11 @@ const zh = {
 	twoFactorCodeNeeded: '此账号已开启两步验证，请输入验证码',
 	unsubscribeFailed: '这封邮件没有可用的退订方式',
 	inviteReplyInvalid: '无法回复这个会议邀请',
+	groupAddressTaken: '这个地址已用作群组信箱',
+	groupInvalid: '群组设置无效',
+	groupMemberCount: '群组需要 1 到 {{max}} 位成员',
+	groupMemberMissing: '这些邮箱不存在：{{list}}',
+	groupNotAllowed: '你没有权限给群组 {{email}} 发信',
 	followUpInvalid: '提醒天数须在 1 到 30 天之间',
 	perms: {
 		"邮件": "邮件",

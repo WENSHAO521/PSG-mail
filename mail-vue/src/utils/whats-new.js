@@ -6,6 +6,36 @@ const SEEN_KEY = 'psg-whats-new-seen'
 // updates silently.
 export const RELEASE_NOTES = [
   {
+    version: '3.5.0',
+    date: '2026-12-23',
+    items: [
+      {
+        icon: 'psg:shield',
+        zh: { title: '两步验证', desc: '在设置的个人信息里开启，登录时再输入验证器 App 的验证码。' },
+        'zh-Hant': { title: '兩步驗證', desc: '在設定的個人資料裡開啟，登入時再輸入驗證器 App 的驗證碼。' },
+        en: { title: 'Two-step sign-in', desc: 'Turn it on under Settings, Profile. Signing in then also needs a code from your authenticator app.' },
+      },
+      {
+        icon: 'psg:chat',
+        zh: { title: '按对话合并', desc: '往来邮件在列表里合成一行，可以在设置里关闭。勾选多封后可以一起归档、加标签或标为垃圾邮件。' },
+        'zh-Hant': { title: '按對話合併', desc: '往來郵件在清單裡合成一行，可以在設定裡關閉。勾選多封後可以一起封存、加標籤或標為垃圾郵件。' },
+        en: { title: 'Conversations', desc: 'Replies share one row in the list; you can turn this off in Settings. Selected mail can be archived, labelled or marked as spam together.' },
+      },
+      {
+        icon: 'psg:clock',
+        zh: { title: '会议邀请和提醒', desc: '直接在邮件里接受或拒绝会议邀请；发信时可以设定几天没人回复就提醒你。' },
+        'zh-Hant': { title: '會議邀請和提醒', desc: '直接在郵件裡接受或拒絕會議邀請；發信時可以設定幾天沒人回覆就提醒你。' },
+        en: { title: 'Invitations and follow-ups', desc: 'Accept or decline an invitation inside the mail, and get reminded when nobody replies to yours.' },
+      },
+      {
+        icon: 'psg:globe',
+        zh: { title: '繁体中文和双语对照', desc: '语言选单新增繁体中文；翻译邮件时可以让原文和译文对照阅读。' },
+        'zh-Hant': { title: '繁體中文和雙語對照', desc: '語言選單新增繁體中文；翻譯郵件時可以讓原文和譯文對照閱讀。' },
+        en: { title: 'Traditional Chinese and bilingual reading', desc: 'Pick Traditional Chinese in the language menu, and read a translation together with its original.' },
+      },
+    ],
+  },
+  {
     version: '3.4.0',
     date: '2026-12-23',
     items: [

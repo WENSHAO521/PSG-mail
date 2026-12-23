@@ -49,6 +49,45 @@
           :disabled="!emailList.length || loading"
           @change="handleCheckAllChange"
         />
+        <!-- With mails selected the folder tools give way to what can be done
+             with the selection. -->
+        <template v-if="selectedIds.length > 0">
+          <span class="selected-count">{{ $t('selectedCount', { n: selectedIds.length }) }}</span>
+          <button v-if="props.archiveEmail" type="button" class="icon-btn"
+                  :aria-label="$t('archive')" :title="$t('archive')" @click="archiveSelected">
+            <Icon icon="psg:archive" width="17" height="17" />
+          </button>
+          <button v-if="props.spamEmail" type="button" class="icon-btn"
+                  :aria-label="$t('markAsSpam')" :title="$t('markAsSpam')" @click="spamSelected">
+            <Icon icon="psg:spam" width="17" height="17" />
+          </button>
+          <button v-perm="'email:delete'" class="icon-btn icon-danger"
+                  :aria-label="$t('delete')" :title="$t('delete')" @click="handleDelete">
+            <Icon icon="psg:trash" width="17" height="17" />
+          </button>
+          <el-popover v-if="props.type !== 'all-email'" v-model:visible="labelMenuOpen" placement="bottom-start" width="220" trigger="click">
+            <template #reference>
+              <button type="button" class="icon-btn" :aria-label="$t('labelApply')" :title="$t('labelApply')">
+                <Icon icon="psg:tag" width="17" height="17" />
+              </button>
+            </template>
+            <div class="label-menu">
+              <p v-if="!labelStore.labels.length" class="label-menu-empty">{{ $t('labelEmpty') }}</p>
+              <button v-for="l in labelStore.labels" :key="l.labelId" type="button" class="label-menu-item"
+                      @click="labelSelected(l)">
+                <span class="label-menu-dot" :style="{ background: l.color }"></span>{{ l.name }}
+              </button>
+            </div>
+          </el-popover>
+          <button v-if="showUnread" type="button" class="icon-btn"
+                  :aria-label="$t('markAsRead')" :title="$t('markAsRead')" @click="handleRead">
+            <Icon icon="psg:mail" width="19" height="19" />
+          </button>
+          <button type="button" class="icon-btn" :aria-label="$t('exportEml')" :title="$t('exportEml')" @click="handleExportEml">
+            <Icon icon="psg:download" width="17" height="17" />
+          </button>
+        </template>
+        <template v-else>
         <div v-if="!props.hideInlineSearch" class="toolbar-search" :class="{ 'has-value': searchQuery }">
           <Icon icon="psg:search" width="15" height="15" class="search-icon-inline"/>
           <input
@@ -87,21 +126,11 @@
         <button type="button" class="icon-btn" :aria-label="$t('refresh')" :title="$t('refresh')" @click="refresh">
           <Icon icon="psg:refresh" width="17" height="17" />
         </button>
-        <button v-perm="'email:delete'" class="icon-btn icon-danger"
-                v-if="getSelectedMailsIds().length > 0" :aria-label="$t('delete')" :title="$t('delete')" @click="handleDelete">
+        <button v-if="props.type === 'draft' && getSelectedDraftsIds().length > 0" v-perm="'email:delete'" class="icon-btn icon-danger"
+                :aria-label="$t('delete')" :title="$t('delete')" @click="handleDelete">
           <Icon icon="psg:trash" width="17" height="17" />
         </button>
-        <el-tooltip v-if="getSelectedMailsIds().length > 0 && props.type !== 'draft'"
-                    :content="$t('exportEml')" placement="bottom">
-          <button type="button" class="icon-btn" :aria-label="$t('exportEml')" @click="handleExportEml">
-            <Icon icon="psg:download" width="17" height="17" />
-          </button>
-        </el-tooltip>
-        <button type="button" class="icon-btn" v-if="getSelectedMailsIds().length > 0 && showUnread"
-                :aria-label="$t('markAsRead')" :title="$t('markAsRead')" @click="handleRead">
-          <Icon icon="psg:mail" width="19" height="19" />
-        </button>
-        <el-tooltip v-if="getSelectedMailsIds().length === 0 && (props.unreadTotal ?? unreadCount) > 0 && showUnread"
+        <el-tooltip v-if="(props.unreadTotal ?? unreadCount) > 0 && showUnread"
                     :content="$t('markAllRead')" placement="bottom">
           <button type="button" class="icon-btn" :aria-label="$t('markAllRead')" @click="handleMarkAllRead">
             <Icon icon="psg:mail" width="19" height="19" />
@@ -115,6 +144,7 @@
         <template v-if="!props.explorerTitle">
           <span class="mail-count" v-if="total && !searchQuery.trim()">{{ $t('emailCount', { total }) }}</span>
           <span class="mail-count" v-if="searchQuery.trim()">{{ $t('searchResultCount', { count: searchResultCount }) }}</span>
+        </template>
         </template>
       </div>
     </div>
@@ -165,15 +195,15 @@
               class="mrow"
               :style="rowSwipeStyle(item)"
               :class="{
-                'is-unread': item.unread === EmailUnreadEnum.UNREAD && showUnread,
-                'is-open': !!item.emailId && emailStore.contentData.email?.emailId === item.emailId,
+                'is-unread': showUnread && threadOf(item).some(e => e.unread === EmailUnreadEnum.UNREAD),
+                'is-open': isOpen(item),
                 'is-checked': item.checked,
                 'is-selecting': selectionMode,
               }"
               :data-active="item.rightChecked || undefined"
               tabindex="0"
               role="button"
-              :aria-current="(!!item.emailId && emailStore.contentData.email?.emailId === item.emailId) || undefined"
+              :aria-current="isOpen(item) || undefined"
               @keydown.enter.self="onRowClick($event, item)"
               @keydown.space.self.prevent="onRowClick($event, item)"
               @click="onRowClick($event, item)"
@@ -197,11 +227,13 @@
                     </el-tooltip>
                   </span>
                   <span class="mrow-name"><slot name="name" :email="item">{{ item.name }}</slot></span>
+                  <span v-if="threadOf(item).length > 1" class="mrow-count"
+                        :title="$t('conversationCount', { n: threadOf(item).length })">{{ threadOf(item).length }}</span>
                   <Icon v-if="item.isStar && showStar" icon="psg:star" width="14" height="14" class="mrow-star is-starred" />
                   <span class="mrow-time">{{ item.formatCreateTime }}</span>
                   <div class="mrow-actions">
                     <button v-if="archiveEmail" type="button" class="icon-btn" :title="$t('archive')" :aria-label="$t('archive')"
-                            @click.stop="archiveEmail(item.emailId)">
+                            @click.stop="archiveAction(item.emailId)">
                       <Icon icon="psg:archive" width="16" height="16" />
                     </button>
                     <button v-if="restoreEmail" type="button" class="icon-btn" :title="$t('restore')" :aria-label="$t('restore')"
@@ -228,6 +260,10 @@
                 <div class="mrow-line mrow-line--meta">
                   <span v-if="item.snoozeUntil" class="snooze-tag">
                     <Icon icon="psg:clock" width="12" height="12" /> {{ t('snoozeUntilShort', { time: dayjs(item.snoozeUntil).format('MM-DD HH:mm') }) }}
+                  </span>
+                  <span v-if="item.followUp" class="snooze-tag">
+                    <Icon icon="psg:bell" width="12" height="12" />
+                    {{ item.followUp.state ? t('followUpNoReply') : t('followUpShort', { time: dayjs(item.followUp.due).format('MM-DD') }) }}
                   </span>
                   <span v-if="mailboxChip(item)" class="mailbox-chip" :style="{ '--chip': mailboxColor(mailboxChip(item)) }"
                         :title="mailboxChip(item)">{{ mailboxChip(item).split('@')[0] }}</span>
@@ -359,6 +395,8 @@ import { useScroll } from '@vueuse/core'
 import { downloadEml } from '@/utils/download-eml.js'
 import { htmlToPlainText } from '@/utils/html-sanitize.js'
 import { deleteIsUndoable, trashUndoToast } from '@/utils/trash-undo.js'
+import { groupThreads } from '@/utils/mail-threads.js'
+import { labelApply } from '@/request/label.js'
 
 const props = defineProps({
   // Tag each row with its mailbox (the address a received mail arrived on, or
@@ -471,15 +509,14 @@ const unreadCount = computed(() =>
 // The rows the user can see: the search / unread filter applies to keyboard
 // and swipe navigation and to the reader's position counter too.
 const filterActive = () => !!searchQuery.value.trim() || unreadOnly.value
-const visibleRows = () => list.value.filter(e => e.emailId && !e.expand)
+const visibleRows = () => rows.value.filter(e => e.emailId)
 let lastVisibleIndex = -1
 
 // Open the message `delta` rows away from the one in the reader (J/K,
 // reader swipes). Returns false at either end of the loaded list.
 function openRelative(delta) {
   const rows = visibleRows()
-  const openId = emailStore.contentData.email?.emailId
-  let idx = rows.findIndex(e => e.emailId === openId)
+  let idx = rows.findIndex(isOpen)
   // The open message can drop out of the unread filter once it is read:
   // continue from where it was.
   if (idx < 0 && lastVisibleIndex >= 0) idx = delta > 0 ? lastVisibleIndex - 1 : lastVisibleIndex
@@ -543,7 +580,7 @@ const searchResultCount = computed(() => {
   return emailList.filter(e => e.name?.toLowerCase().includes(q) || e.subject?.toLowerCase().includes(q)).length
 })
 
-const list = computed(() => {
+const filteredMails = computed(() => {
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase()
     return emailList.filter(e => e.name?.toLowerCase().includes(q) || e.subject?.toLowerCase().includes(q))
@@ -551,8 +588,35 @@ const list = computed(() => {
   if (unreadOnly.value) {
     return emailList.filter(e => e.unread === EmailUnreadEnum.UNREAD)
   }
-  return [...emailList, ...expandList]
+  return emailList
 })
+
+// ── Conversations ──
+// Mails that answer each other share one row, shown as the newest of them.
+// Grouping covers the loaded mails only, so it costs no extra requests.
+// `threads` maps the row's emailId to every mail behind it.
+const THREADED_TYPES = ['email', 'archive', 'send']
+const threads = computed(() => uiStore.groupThreads && THREADED_TYPES.includes(props.type)
+  ? groupThreads(filteredMails.value) : null)
+const threadOf = item => threads.value?.get(item.emailId) || [item]
+const threadIds = emailId => threadOf({ emailId }).map(e => e.emailId)
+const rows = computed(() => threads.value
+  ? filteredMails.value.filter(e => threads.value.has(e.emailId))
+  : filteredMails.value)
+const isOpen = item => {
+  const openId = emailStore.contentData.email?.emailId
+  return !!openId && threadOf(item).some(e => e.emailId === openId)
+}
+
+const list = computed(() => filterActive() ? rows.value : [...rows.value, ...expandList])
+
+// Collapsing can leave a page too short to scroll, and it is scrolling that
+// asks for the next page.
+const MIN_ROWS = 15
+function fillShortList() {
+  if (threads.value && !noLoading.value && !loadError.value && rows.value.length < MIN_ROWS) getEmailList()
+}
+watch(() => uiStore.groupThreads, () => { keyCount.value++; fillShortList() })
 
 function mailboxChip(item) {
   if (!props.showMailbox) return ''
@@ -670,6 +734,26 @@ function changeAccountShow() { uiStore.accountShow = !uiStore.accountShow; }
 
 const handleRead = () => { const ids = getSelectedMailsIds(); props.emailRead(ids); localRead(ids); }
 
+function archiveSelected() { props.archiveEmail(getSelectedMailsIds()) }
+function spamSelected() { props.spamEmail(getSelectedMailsIds()) }
+
+const labelMenuOpen = ref(false)
+function labelSelected(label) {
+  labelMenuOpen.value = false
+  const ids = new Set(getSelectedMailsIds())
+  labelApply(label.labelId, [...ids]).then(() => {
+    emailList.forEach(item => {
+      if (!ids.has(item.emailId)) return
+      item.checked = false
+      item.labels = item.labels || []
+      if (!item.labels.some(l => l.labelId === label.labelId)) {
+        item.labels.push({ labelId: label.labelId, name: label.name, color: label.color })
+      }
+    })
+    ElMessage({ message: t('labelApplied'), type: 'success', plain: true })
+  }).catch(() => {})
+}
+
 function handleMarkAllRead() {
   const ids = emailList.filter(e => e.unread === EmailUnreadEnum.UNREAD).map(e => e.emailId)
   if (props.markAllRead) {
@@ -682,7 +766,7 @@ function handleMarkAllRead() {
   localRead(ids)
 }
 
-function emailRead(emailId) { props.emailRead([emailId]); localRead([emailId]); }
+function emailRead(emailId) { const ids = threadIds(emailId); props.emailRead(ids); localRead(ids); }
 
 function localRead(emailIds) {
   emailIds.forEach(emailId => {
@@ -717,7 +801,7 @@ function removeEmails(emailIds) {
 }
 
 function rightDelete(emailId) {
-  if (softDeletes()) { removeEmails([emailId]); return }
+  if (softDeletes()) { removeEmails(threadIds(emailId)); return }
   const confirmText = props.type === 'trash' ? t('permanentDeleteConfirm') : t('delOneEmailConfirm')
   ElMessageBox.confirm(confirmText, {
     confirmButtonText: t('confirm'),
@@ -726,10 +810,10 @@ function rightDelete(emailId) {
   }).then(() => removeEmails([emailId])).catch(() => {})
 }
 
-function archiveAction(emailId) { if (props.archiveEmail) props.archiveEmail(emailId) }
-function unarchiveAction(emailId) { if (props.unarchiveEmail) props.unarchiveEmail(emailId) }
+function archiveAction(emailId) { if (props.archiveEmail) props.archiveEmail(threadIds(emailId)) }
+function unarchiveAction(emailId) { if (props.unarchiveEmail) props.unarchiveEmail(threadIds(emailId)) }
 function restoreAction(emailId) { if (props.restoreEmail) props.restoreEmail(emailId) }
-function markSpamAction(emailId) { if (props.spamEmail) props.spamEmail(emailId) }
+function markSpamAction(emailId) { if (props.spamEmail) props.spamEmail(threadIds(emailId)) }
 function unmarkSpamAction(emailId) { if (props.unspamEmail) props.unspamEmail(emailId) }
 function handleSearch(type, value) { emit('right-search', type, value); }
 
@@ -791,27 +875,38 @@ async function handleExportEml() {
   }
 }
 
-function handleCheckAllChange(val) { emailList.forEach(item => item.checked = val); isIndeterminate.value = false; }
-function getSelectedMailsIds() { return emailList.filter(item => item.checked).map(item => item.emailId); }
-function getSelectedDraftsIds() { return emailList.filter(item => item.checked).map(item => item.draftId); }
+// Only rows on screen count as selected: never act on a mail the filter hides.
+// A conversation row stands for all of its mails.
+const checkedRows = () => rows.value.filter(item => item.checked)
+const selectedIds = computed(() => props.type === 'draft' ? [] : checkedRows().flatMap(threadOf).map(item => item.emailId))
+function handleCheckAllChange(val) {
+  emailList.forEach(item => { item.checked = false })
+  if (val) rows.value.forEach(item => { item.checked = true })
+  isIndeterminate.value = false
+}
+function getSelectedMailsIds() { return selectedIds.value }
+function getSelectedDraftsIds() { return checkedRows().map(item => item.draftId); }
 function updateCheckStatus() {
-  const n = emailList.filter(item => item.checked).length;
+  const n = checkedRows().length;
   checkedEmailCount.value = n;
-  checkAll.value = n === emailList.length;
-  isIndeterminate.value = n > 0 && n < emailList.length;
+  checkAll.value = n > 0 && n === rows.value.length;
+  isIndeterminate.value = n > 0 && n < rows.value.length;
 }
 
 function jumpDetails(email) {
   if (dropdownShow.value) { dropdownRef.value.handleClose(); return; }
   if (!dropdownCloseLock.value) { const sel = window.getSelection(); if (sel.toString().trim()) return }
+  const rows = visibleRows()
+  lastVisibleIndex = rows.findIndex(e => e.emailId === email.emailId)
+  // Opening a conversation reads all of it; the reader marks the newest mail.
+  const olderUnread = props.showUnread
+    ? threadOf(email).filter(e => e !== email && e.unread === EmailUnreadEnum.UNREAD).map(e => e.emailId) : []
+  if (olderUnread.length) { props.emailRead(olderUnread); localRead(olderUnread) }
   if (filterActive()) {
-    const rows = visibleRows()
-    lastVisibleIndex = rows.findIndex(e => e.emailId === email.emailId)
     emailStore.contentData.emailIndex = lastVisibleIndex + 1
     emailStore.contentData.emailTotal = rows.length
   } else {
-    lastVisibleIndex = emailList.findIndex(e => e.emailId === email.emailId)
-    emailStore.contentData.emailIndex = lastVisibleIndex + 1
+    emailStore.contentData.emailIndex = emailList.findIndex(e => e.emailId === email.emailId) + 1
     emailStore.contentData.emailTotal = total.value
   }
   emit('jump', email)
@@ -854,6 +949,7 @@ function getEmailList(refresh = false) {
   }).finally(() => {
     loading.value = false; firstLoad.value = false; followLoading.value = false; reqLock = false;
     if (pendingRefresh) { pendingRefresh = false; getEmailList(true) }
+    else fillShortList()
   })
 }
 
@@ -1288,6 +1384,33 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
 }
 
 /* ── All / Unread: plain words, the chosen one filled ─────── */
+.selected-count {
+  flex: 1;
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--psg-text);
+  white-space: nowrap;
+}
+.label-menu { display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; }
+.label-menu-empty { margin: 0; padding: 8px; font-size: 13px; color: var(--psg-text-secondary); }
+.label-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--psg-radius-full);
+  background: transparent;
+  color: var(--psg-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  &:hover, &:focus-visible { background: var(--psg-surface-muted); }
+}
+.label-menu-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; }
+
 .filter-chips {
   display: flex;
   align-items: center;
@@ -1811,6 +1934,14 @@ function vibrate(ms) { try { navigator.vibrate?.(ms) } catch {} }
     color: var(--psg-text-muted);
   }
 
+  .mrow-name:has(+ .mrow-count) { flex: 0 1 auto; }
+  .mrow-count {
+    flex: 1;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--psg-text-muted);
+  }
   .snooze-tag {
     flex-shrink: 0;
     display: inline-flex;

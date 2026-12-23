@@ -1,5 +1,6 @@
 import twoFactorService from './two-factor-service';
 import { loginThrottleKeys, assertLoginAllowed, recordLoginFailure } from './login-throttle';
+import mailGroupService from './mail-group-service';
 import BizError from '../error/biz-error';
 import orm from '../entity/orm';
 import { v4 as uuidv4 } from 'uuid';
@@ -121,6 +122,9 @@ const publicService = {
 			emailRow.hash = hash;
 		}
 
+
+		const groups = await mailGroupService.byAddresses(c, list.map(row => row.email));
+		if (groups.length) throw new BizError(t('groupAddressTaken'), 400);
 
 		const activeIp = reqUtils.getIp(c);
 		const { os, browser, device } = reqUtils.getUserAgent(c);

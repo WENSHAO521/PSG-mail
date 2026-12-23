@@ -188,6 +188,12 @@ export async function handleNewMailSignal({ emailId, accountId, source, notify =
   try {
     const email = await emailDetail(emailId)
     if (!email) return
+    // A sent mail here is a "nobody has replied" reminder: it belongs in the
+    // bell, not in the Inbox.
+    if (email.type === 1) {
+      await useNotificationStore().loadPersisted({ force: true })
+      return
+    }
     await processIncomingEmail(email, source, { notify })
   } catch (e) {
     // Detail fetch failed (transient network/500) — don't lose the signal,
