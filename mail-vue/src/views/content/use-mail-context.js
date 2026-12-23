@@ -82,7 +82,16 @@ export function useMailContext(email) {
 
   const block = () => act(() => ruleBlock(email.value.sendEmail), rule => {
     context.blockedRuleId = rule.id
-    undoToast(t('blockDone', { email: email.value.sendEmail }), t('undo'), unblock)
+    // Another mail may be open by the time Undo is clicked.
+    undoToast(t('blockDone', { email: email.value.sendEmail }), t('undo'), async () => {
+      try {
+        await ruleDelete(rule.id)
+        if (context.blockedRuleId === rule.id) context.blockedRuleId = null
+        done(t('unblockDone'))
+      } catch {
+        // The request layer has already shown why.
+      }
+    })
   })
 
   // days: 0 cancels the reminder.

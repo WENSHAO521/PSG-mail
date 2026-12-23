@@ -5,6 +5,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { setupFullSchema, makeCtx } from './helpers/full-schema';
 import emailService from '../src/service/email-service';
 import settingService from '../src/service/setting-service';
+import permService from '../src/service/perm-service';
 import roleService from '../src/service/role-service';
 import publicService from '../src/service/public-service';
 import loginService from '../src/service/login-service';
@@ -286,6 +287,23 @@ describe('read receipts', () => {
 	});
 });
 
+describe('a role that may not send mail', () => {
+	it('can refuse a receipt but not answer, unsubscribe by mail or reply to an invitation', async () => {
+		const id = await addMail({ send_email: 'chair@out.test' });
+		await mailExtraService.save(makeCtx(), id, extractExtras({
+			headers: [{ key: 'disposition-notification-to', value: 'chair@out.test' }, { key: 'list-unsubscribe', value: '<mailto:leave@out.test>' }],
+			attachments: [{ mimeType: 'text/calendar', content: new TextEncoder().encode(INVITE) }],
+		}));
+		const resend = await mockSending();
+		vi.spyOn(permService, 'userPermKeys').mockResolvedValue(['email:delete']);
+		await expect(mailExtraService.receipt(makeCtx(), { emailId: id, send: true }, USER)).rejects.toMatchObject({ code: 403 });
+		await expect(mailExtraService.unsubscribe(makeCtx(), { emailId: id }, USER)).rejects.toMatchObject({ code: 403 });
+		await expect(mailExtraService.replyInvite(makeCtx(), { emailId: id, status: 'ACCEPTED' }, USER)).rejects.toMatchObject({ code: 403 });
+		expect(resend).not.toHaveBeenCalled();
+		expect(await mailExtraService.receipt(makeCtx(), { emailId: id, send: false }, USER)).toEqual({ state: 2 });
+	});
+});
+
 describe('follow-up reminders', () => {
 	const makeDue = id => env.db.prepare('UPDATE psg_followup SET due = ? WHERE email_id = ?').bind(Date.now() - 1000, id).run();
 	const stateOf = async id => (await env.db.prepare('SELECT state FROM psg_followup WHERE email_id = ?').bind(id).first())?.state;
@@ -321,6 +339,10 @@ describe('follow-up reminders', () => {
 		expect(await followupService.processDue(makeCtx())).toBe(0);
 		const events = await env.db.prepare('SELECT COUNT(*) AS n FROM notification_event WHERE email_id = ?').bind(silent).first();
 		expect(events.n).toBe(1);
+
+		// A busy mailbox doesn't hide the answer.
+		await env.db.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2100)
+			INSERT INTO email (account_id, user_id, type, is_del, subject, send_email) SELECT ?, ?, 0, 0, 'news', 'news@out.test' FROM n`).bind(ACC, USER).run();
 
 		// A late answer clears the note the next time the mail is opened.
 		await addMail({ send_email: 'rev@out.test', subject: 'RE: 稿件 A' });

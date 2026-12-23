@@ -1,6 +1,7 @@
 import BizError from '../error/biz-error';
 import { t } from '../i18n/i18n';
 import emailService from './email-service';
+import permService from './perm-service';
 import mailRuleService from './mail-rule-service';
 import followupService from './followup-service';
 import fileUtils from '../utils/file-utils';
@@ -150,6 +151,7 @@ const mailExtraService = {
 			}
 			if (!ok) return { done: false, url };
 		} else if (target) {
+			await permService.assertCanSend(c, userId);
 			await emailService.send(c, {
 				accountId: mail.account_id, receiveEmail: [target.address], subject: target.subject,
 				text: target.body, content: `<p>${escapeHtml(target.body)}</p>`,
@@ -168,6 +170,7 @@ const mailExtraService = {
 	async receipt(c, { emailId, send }, userId) {
 		const { mail, extra } = await this.owned(c, emailId, userId);
 		if (!extra.receipt_to) throw new BizError(t('emailNotExist'), 404);
+		if (send) await permService.assertCanSend(c, userId);
 		const state = send ? 1 : 2;
 		const claimed = await c.env.db.prepare('UPDATE psg_mail_extra SET receipt_state = ? WHERE email_id = ? AND receipt_state = 0')
 			.bind(state, mail.email_id).run();
@@ -194,6 +197,7 @@ const mailExtraService = {
 
 	async replyInvite(c, { emailId, status }, userId) {
 		if (!REPLIES[status]) throw new BizError(t('inviteReplyInvalid'), 400);
+		await permService.assertCanSend(c, userId);
 		const { mail, extra } = await this.owned(c, emailId, userId);
 		const invite = extra.ics ? parseInvite(extra.ics) : null;
 		if (invite?.method !== 'REQUEST' || !verifyUtils.isEmail(invite.organizer?.email)) {

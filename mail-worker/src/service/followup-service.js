@@ -53,18 +53,16 @@ const followupService = {
 	// it names the sent Message-ID, or comes from one of the recipients under
 	// the same subject. (Providers don't always tell us the Message-ID.)
 	async hasReply(c, mail) {
-		const { results } = await c.env.db.prepare(
-			`SELECT send_email, subject, in_reply_to, relation FROM email
-			 WHERE account_id = ? AND type = ? AND is_del IN (0, 1) AND email_id > ? LIMIT 2000`
-		).bind(mail.account_id, emailConst.type.RECEIVE, mail.email_id).all();
 		const ids = [mail.message_id, mail.resend_email_id].map(id => String(id || '').replace(/[<>]/g, '')).filter(id => id.includes('@'));
-		const recipients = recipientsOf(mail);
+		// Narrowed down in SQL: a busy mailbox gets thousands of other mails.
+		const { results } = await c.env.db.prepare(
+			`SELECT subject, EXISTS (SELECT 1 FROM json_each(?1) WHERE instr(coalesce(in_reply_to, '') || ' ' || coalesce(relation, ''), value)) AS refers
+			 FROM email
+			 WHERE account_id = ?2 AND type = ?3 AND is_del IN (0, 1) AND email_id > ?4
+			   AND (refers OR lower(send_email) IN (SELECT value FROM json_each(?5)))`
+		).bind(JSON.stringify(ids), mail.account_id, emailConst.type.RECEIVE, mail.email_id, JSON.stringify([...recipientsOf(mail)])).all();
 		const subject = baseSubject(mail.subject);
-		return results.some(row => {
-			const refs = `${row.in_reply_to || ''} ${row.relation || ''}`;
-			return ids.some(id => refs.includes(id))
-				|| (recipients.has(String(row.send_email).toLowerCase()) && baseSubject(row.subject) === subject);
-		});
+		return results.some(row => row.refers || baseSubject(row.subject) === subject);
 	},
 
 	// For the reader; a reminder whose reply has arrived is dropped here.

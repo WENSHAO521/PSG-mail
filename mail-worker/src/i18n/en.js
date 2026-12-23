@@ -122,6 +122,7 @@ const en = {
 	unsubscribeFailed: 'This mail has no working way to unsubscribe',
 	inviteReplyInvalid: 'This invitation cannot be answered',
 	groupAddressTaken: 'This address is already a group',
+	groupPlusAddress: "A group address can't contain a plus sign (+)",
 	groupInvalid: 'Invalid group settings',
 	groupMemberCount: 'A group needs 1 to {{max}} members',
 	groupMemberMissing: 'These mailboxes do not exist: {{list}}',

@@ -12,7 +12,7 @@ import userService from '../service/user-service';
 import spamService from '../service/spam-service';
 import trackerService from '../service/tracker-service';
 import { readRaw } from '../utils/inbound-mail';
-import { afterReceive } from './after-receive';
+import { afterReceive, withoutGlobalForwarding } from './after-receive';
 import mailGroupService from '../service/mail-group-service';
 import mailExtraService, { extractExtras } from '../service/mail-extra-service';
 
@@ -22,12 +22,8 @@ export async function email(message, env, ctx, { groupCopy = false } = {}) {
 
 	try {
 
-		const setting = { ...await settingService.query({ env }) };
-		if (groupCopy) {
-			setting.tgBotStatus = settingConst.tgBotStatus.CLOSE;
-			setting.forwardStatus = settingConst.forwardStatus.CLOSE;
-			setting.webhookStatus = settingConst.webhookStatus.CLOSE;
-		}
+		const siteSetting = await settingService.query({ env });
+		const setting = groupCopy ? withoutGlobalForwarding(siteSetting) : siteSetting;
 		const {
 			receive,
 			r2Domain,

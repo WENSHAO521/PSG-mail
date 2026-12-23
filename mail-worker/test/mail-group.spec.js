@@ -60,6 +60,8 @@ describe('group settings', () => {
 
 	it('never shares an address with a mailbox', async () => {
 		await expect(mailGroupService.save(ctx(), { email: 'ann@example.com', allow: 0, members: ['cy@example.com'] })).rejects.toThrow();
+		// Mail to ann+team@ belongs to ann@.
+		await expect(mailGroupService.save(ctx(), { email: 'ann+team@example.com', allow: 0, members: ['cy@example.com'] })).rejects.toThrow();
 		await save(ALLOW.ANYONE);
 		await expect(mailGroupService.assertFree(ctx(), 'Editors@Example.com')).rejects.toThrow();
 		await expect(mailGroupService.assertFree(ctx(), 'free@example.com')).resolves.toBeUndefined();
@@ -103,6 +105,22 @@ describe('mail between mailboxes', () => {
 		expect(await inboxOf(PEOPLE[2][1])).toHaveLength(1);
 		const row = await env.db.prepare('SELECT status FROM email WHERE email_id = ?').bind(sent.emailId).first();
 		expect(row.status).toBe(2);
+	});
+
+	it('runs the site-wide forwarding once, not once per member', async () => {
+		await save(ALLOW.MEMBERS);
+		await mockSending();
+		const dispatched = vi.spyOn(emailService, 'dispatchOnSite').mockResolvedValue();
+		const forwarded = () => dispatched.mock.calls.filter(([, , , setting]) => setting.webhookStatus === 0).length;
+		const setting = await settingService.query();
+		settingService.query.mockResolvedValue({ ...setting, webhookStatus: 0 });
+		await send('ann@example.com', [GROUP]);
+		expect(dispatched).toHaveBeenCalledTimes(2);
+		expect(forwarded()).toBe(1);
+		dispatched.mockClear();
+		await send('ann@example.com', [GROUP, 'cy@example.com']);
+		expect(dispatched).toHaveBeenCalledTimes(2);
+		expect(forwarded()).toBe(1);
 	});
 
 	it('is refused before sending when the sender may not write to the group', async () => {

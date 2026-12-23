@@ -123,6 +123,7 @@ const zh = {
 	unsubscribeFailed: '這封郵件沒有可用的退訂方式',
 	inviteReplyInvalid: '無法回覆這個會議邀請',
 	groupAddressTaken: '這個地址已用作群組信箱',
+	groupPlusAddress: '群組地址不能包含加號（+）',
 	groupInvalid: '群組設定無效',
 	groupMemberCount: '群組需要 1 到 {{max}} 位成員',
 	groupMemberMissing: '這些信箱不存在：{{list}}',

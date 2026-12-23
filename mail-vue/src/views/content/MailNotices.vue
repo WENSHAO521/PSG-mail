@@ -26,7 +26,7 @@
   <div v-if="context.receipt?.state === 0 && !email.isSpam" class="notice" role="status">
     <Icon icon="psg:mail" width="18" height="18" class="notice-icon" />
     <span class="notice-text">{{ $t('receiptAsked') }}</span>
-    <button type="button" class="psg-link" :disabled="context.busy" @click="emit('receipt', true)">{{ $t('receiptSend') }}</button>
+    <button v-if="hasPerm('email:send')" type="button" class="psg-link" :disabled="context.busy" @click="emit('receipt', true)">{{ $t('receiptSend') }}</button>
     <button type="button" class="psg-link dim" :disabled="context.busy" @click="emit('receipt', false)">{{ $t('receiptDecline') }}</button>
   </div>
 
@@ -51,6 +51,7 @@ import { computed } from 'vue'
 import dayjs from 'dayjs'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
+import { hasPerm } from '@/perm/perm.js'
 
 const props = defineProps({
   email: { type: Object, required: true },
@@ -67,7 +68,7 @@ const REPLIES = [
 
 const invite = computed(() => props.context.invite)
 const cancelled = computed(() => invite.value.cancelled || invite.value.method === 'CANCEL')
-const canReply = computed(() => invite.value.method === 'REQUEST' && !!invite.value.organizer?.email && !props.email.isSpam)
+const canReply = computed(() => invite.value.method === 'REQUEST' && !!invite.value.organizer?.email && !props.email.isSpam && hasPerm('email:send'))
 
 // { at } is a moment (shown in the reader's own time), { date } a whole day,
 // { local } a time whose zone the file doesn't say.

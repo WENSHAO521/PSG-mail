@@ -31,7 +31,7 @@ import followupService from './followup-service';
 import mailExtraService, { extractExtras } from './mail-extra-service';
 import { draftAttPrefix } from './draft-service';
 import { ensureDeleteTime, ensureIsArchive, ensureIsSpam, ensureReplyTo, ensureSenderEmail } from '../utils/schema-guard';
-import { afterReceive } from '../email/after-receive';
+import { afterReceive, withoutGlobalForwarding } from '../email/after-receive';
 
 // References header for a reply: the original's own References chain plus
 // its Message-ID, so every client threads the whole conversation (it used to
@@ -1295,8 +1295,12 @@ const emailService = {
 				.filter(addr => !direct.has(addr.toLowerCase()));
 			if (members.length > 0) {
 				delivered = true;
-				const copies = await Promise.allSettled(members.map(member => mailGroupService.hub(c.env, member)
-					.deliverOnSite(member, emailResult, attList, { autoSubmitted, extras: onSiteExtras })));
+				const copies = await Promise.allSettled(members.map((member, index) => mailGroupService.hub(c.env, member)
+					.deliverOnSite(member, emailResult, attList, {
+						autoSubmitted, extras: onSiteExtras,
+						// Once per mail: here only when nobody was written to directly.
+						globalForwarding: index === 0 && !internalRecipients.length,
+					})));
 				copies.filter(copy => copy.status === 'rejected').forEach(copy => console.error('group copy failed', copy.reason));
 				if (!internalRecipients.length && allInternal) {
 					emailResult.status = emailConst.status.DELIVERED;
@@ -1691,7 +1695,7 @@ const emailService = {
 	},
 
 	//处理站内邮件发送
-	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false, extras = null, groupCopy = false } = {}) {
+	async HandleOnSiteEmail(c, receiveEmail, sendEmailData, attList, { autoSubmitted = false, extras = null, groupCopy = false, globalForwarding = true } = {}) {
 
 		const setting = await settingService.query(c);
 		const { noRecipient } = setting;
@@ -1833,7 +1837,7 @@ const emailService = {
 			await orm(c).update(email).set({ status, message: message }).where(eq(email.emailId, sendEmailData.emailId)).run();
 		}
 
-		await this.dispatchOnSite(c, deliveredRows, allAccounts, setting, { autoSubmitted });
+		await this.dispatchOnSite(c, deliveredRows, allAccounts, globalForwarding ? setting : withoutGlobalForwarding(setting), { autoSubmitted });
 
 	},
 

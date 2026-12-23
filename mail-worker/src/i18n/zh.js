@@ -122,6 +122,7 @@ const zh = {
 	unsubscribeFailed: '这封邮件没有可用的退订方式',
 	inviteReplyInvalid: '无法回复这个会议邀请',
 	groupAddressTaken: '这个地址已用作群组信箱',
+	groupPlusAddress: '群组地址不能包含加号（+）',
 	groupInvalid: '群组设置无效',
 	groupMemberCount: '群组需要 1 到 {{max}} 位成员',
 	groupMemberMissing: '这些邮箱不存在：{{list}}',

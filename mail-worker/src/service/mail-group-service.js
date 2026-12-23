@@ -62,6 +62,8 @@ const mailGroupService = {
 		allow = Number(allow);
 		members = [...new Set((Array.isArray(members) ? members : []).map(lower).filter(Boolean))];
 		if (!verifyUtils.isEmail(email)) throw new BizError(t('notEmail'), 400);
+		// name+tag@ is delivered to the mailbox name@, now or once one is created.
+		if (email.includes('+')) throw new BizError(t('groupPlusAddress'), 400);
 		if (!c.env.domain.includes(emailUtils.getDomain(email))) throw new BizError(t('notExistDomain'), 400);
 		if (!Object.values(ALLOW).includes(allow)) throw new BizError(t('groupInvalid'), 400);
 		if (!members.length || members.length > MAX_MEMBERS) throw new BizError(t('groupMemberCount', { max: MAX_MEMBERS }), 400);
