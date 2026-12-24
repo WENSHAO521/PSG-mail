@@ -87,7 +87,9 @@ export const useNotificationStore = defineStore('notification', {
     },
     // Accepts one id or a list. Only notifications still unread here are
     // sent to the server, so opening an old mail costs no request.
-    async markRead(emailIds) {
+    // { server: false } updates the bell only: the caller's own request
+    // (PUT /email/read) already marks these notifications read server-side.
+    async markRead(emailIds, { server = true } = {}) {
       const wanted = new Set((Array.isArray(emailIds) ? emailIds : [emailIds]).map(String))
       const ids = []
       this.items.forEach(n => {
@@ -95,7 +97,7 @@ export const useNotificationStore = defineStore('notification', {
         n.read = true
         if (n.eventId) ids.push(n.eventId)
       })
-      if (ids.length) {
+      if (ids.length && server) {
         try { await notificationEventsRead(ids) } catch {}
       }
     },
