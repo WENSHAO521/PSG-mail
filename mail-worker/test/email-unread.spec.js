@@ -35,4 +35,20 @@ describe('email.unread', () => {
 		const mine = await env.db.prepare('SELECT unread FROM email WHERE email_id = 8001').first();
 		expect(mine.unread).toBe(emailConst.unread.READ);
 	});
+
+	it('read() clears the bell notifications of those mails only, for that user only', async () => {
+		await env.db.prepare(`CREATE TABLE IF NOT EXISTS notification_event (
+			id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, account_id INTEGER NOT NULL DEFAULT 0,
+			email_id INTEGER NOT NULL DEFAULT 0, event_type TEXT NOT NULL, title TEXT NOT NULL DEFAULT '',
+			body TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL DEFAULT '{}', read_at TEXT,
+			created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+		for (const [id, user, emailId] of [[1, 1, 8001], [2, 1, 9999], [3, 2, 8001]]) {
+			await env.db.prepare(`INSERT INTO notification_event (id, user_id, email_id, event_type) VALUES (?,?,?,'new_mail')`)
+				.bind(id, user, emailId).run();
+		}
+		await emailService.read(makeCtx(), { emailIds: [8001] }, 1);
+		const rows = await env.db.prepare('SELECT id, read_at FROM notification_event ORDER BY id').all();
+		const readById = Object.fromEntries(rows.results.map(r => [r.id, !!r.read_at]));
+		expect(readById).toEqual({ 1: true, 2: false, 3: false });
+	});
 });

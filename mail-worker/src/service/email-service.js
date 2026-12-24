@@ -32,6 +32,7 @@ import mailExtraService, { extractExtras } from './mail-extra-service';
 import { draftAttPrefix } from './draft-service';
 import { ensureDeleteTime, ensureIsArchive, ensureIsSpam, ensureReplyTo, ensureSenderEmail } from '../utils/schema-guard';
 import { afterReceive, withoutGlobalForwarding } from '../email/after-receive';
+import notificationEventService from './notification-event-service';
 
 // References header for a reply: the original's own References chain plus
 // its Message-ID, so every client threads the whole conversation (it used to
@@ -2496,6 +2497,12 @@ const emailService = {
 			.set({ unread })
 			.where(and(readAccessCond, inArray(email.emailId, emailIds)))
 			.run();
+		// Reading a mail also clears its bell notification, in this same
+		// request (the client used to send a second one for it). Only rows
+		// still unread are written.
+		if (unread === emailConst.unread.READ) {
+			await notificationEventService.markReadByEmail(c, userId, emailIds);
+		}
 	},
 
 };

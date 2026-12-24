@@ -52,7 +52,9 @@ export function emailSearch(query, accountId, allReceive, cursor, size) {
 export function emailRead(emailIds) {
     // A mail read anywhere clears its bell notification too (the bell kept
     // counting mail that had already been opened).
-    try { useNotificationStore().markRead(emailIds) } catch {}
+    // The server clears the matching notifications in this same request,
+    // so the bell is updated locally with no second request.
+    try { useNotificationStore().markRead(emailIds, { server: false }) } catch {}
     return withUnreadRefresh(http.put('/email/read', {emailIds}))
 }
 

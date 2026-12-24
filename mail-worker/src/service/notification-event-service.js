@@ -52,6 +52,22 @@ const notificationEventService = {
 		).bind(userId, ...list).run();
 	},
 
+	async markReadByEmail(c, userId, emailIds = []) {
+		const list = [...new Set((Array.isArray(emailIds) ? emailIds : String(emailIds ?? '').split(','))
+			.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
+		if (!list.length) return;
+		const placeholders = list.map(() => '?').join(',');
+		try {
+			await c.env.db.prepare(
+				`UPDATE notification_event SET read_at = CURRENT_TIMESTAMP
+				 WHERE user_id = ? AND read_at IS NULL AND email_id IN (${placeholders})`
+			).bind(userId, ...list).run();
+		} catch (error) {
+			// Never fail the mail read over its notification.
+			console.error('notification event read failed', error?.message || error);
+		}
+	},
+
 	async markAllRead(c, userId) {
 		await c.env.db.prepare(
 			`UPDATE notification_event SET read_at = CURRENT_TIMESTAMP WHERE user_id = ? AND read_at IS NULL`
